@@ -1,0 +1,6 @@
+{
+  "name": "手绘标题合成台 — 如何测量小灯泡额定功率？",
+  "description": "参照参考视频的斜线填充手绘抖动标题样式，在电路手绘动画上方精准合成“如何测量小灯泡额定功率？”动态标题，支持同屏对比、参数调节与1080P视频导出。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
