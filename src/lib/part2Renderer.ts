@@ -47,6 +47,8 @@ export const PART2_VOICEOVER4_URL = '/assets/aistudio/____6__f62af013.wav?v=2';
 export const PART2_VOICEOVER4_START_SEC = 59.0;
 export const PART2_VOICEOVER5_URL = '/assets/aistudio/part2-voiceover-v5.wav?v=1';
 export const PART2_VOICEOVER5_START_SEC = 79.0;
+export const PART2_VOICEOVER6_URL = '/assets/aistudio/part2-voiceover-v6.wav?v=1';
+export const PART2_VOICEOVER6_START_SEC = 90.0;
 export const PART2_DUAL_VOLT_DIAGRAM_URL = '/assets/aistudio/__________.drawio-2_ea8b64c6.png';
 export const PART2_AMMETER_CIRCUIT_URL = '/assets/aistudio/__________.drawio-5_959245d9.png';
 export const PART2_POINTER_HAND_URL = '/assets/aistudio/image_204e9668.png';
@@ -94,7 +96,7 @@ export interface Part2Config {
 }
 
 export const DEFAULT_PART2_CONFIG: Part2Config = {
-  durationSec: 98.0,
+  durationSec: 103.0,
   transitionDurationSec: PART2_DEFAULT_TRANSITION_SEC,
   centerHoldDurationSec: PART2_DEFAULT_CENTER_HOLD_SEC,
   diagramScale: 0.63,
@@ -4979,7 +4981,7 @@ export async function exportPart2Video(
   let hasAudioTrack = false;
   const combinedTracks: MediaStreamTrack[] = [...canvasStream.getVideoTracks()];
 
-  // Attempt to load & mux all five voiceover WAV tracks (2.0s, 16.0s, 32.0s, 59.0s, 79.0s) plus the chime
+  // Attempt to load & mux all six voiceover WAV tracks (2.0s, 16.0s, 32.0s, 59.0s, 79.0s, 90.0s) plus the chime
   try {
     const AudioCtxCtor =
       window.AudioContext ||
@@ -4991,6 +4993,7 @@ export async function exportPart2Video(
         { url: PART2_VOICEOVER3_URL, startSec: PART2_VOICEOVER3_START_SEC },
         { url: PART2_VOICEOVER4_URL, startSec: PART2_VOICEOVER4_START_SEC },
         { url: PART2_VOICEOVER5_URL, startSec: PART2_VOICEOVER5_START_SEC },
+        { url: PART2_VOICEOVER6_URL, startSec: PART2_VOICEOVER6_START_SEC },
         { url: PART2_DING_URL, startSec: PART2_DING_START_SEC },
       ].filter((s) => s.startSec < duration);
 

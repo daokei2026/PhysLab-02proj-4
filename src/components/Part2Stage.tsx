@@ -18,6 +18,8 @@ import {
   PART2_VOICEOVER4_URL,
   PART2_VOICEOVER5_START_SEC,
   PART2_VOICEOVER5_URL,
+  PART2_VOICEOVER6_START_SEC,
+  PART2_VOICEOVER6_URL,
   PART2_VOICEOVER_START_SEC,
   PART2_VOICEOVER_URL,
   drawPart2Frame,
@@ -44,6 +46,7 @@ const AUDIO_TRACKS = [
   { url: PART2_DING_URL, startSec: PART2_DING_START_SEC, fallbackDur: 0.95 },
   { url: PART2_VOICEOVER4_URL, startSec: PART2_VOICEOVER4_START_SEC, fallbackDur: 16.82 },
   { url: PART2_VOICEOVER5_URL, startSec: PART2_VOICEOVER5_START_SEC, fallbackDur: 9.72 },
+  { url: PART2_VOICEOVER6_URL, startSec: PART2_VOICEOVER6_START_SEC, fallbackDur: 12.22 },
 ] as const;
 
 const TRACK_PREFETCH_LEAD_SEC = 4.0;
@@ -65,9 +68,9 @@ export function Part2Stage({
   onTimelineTick,
 }: Part2StageProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const audioRefs = useRef<(HTMLAudioElement | null)[]>([null, null, null, null, null, null]);
-  const trackLoadStartedRef = useRef<boolean[]>([false, false, false, false, false, false]);
-  const trackReadyRef = useRef<boolean[]>([false, false, false, false, false, false]);
+  const audioRefs = useRef<(HTMLAudioElement | null)[]>([null, null, null, null, null, null, null]);
+  const trackLoadStartedRef = useRef<boolean[]>([false, false, false, false, false, false, false]);
+  const trackReadyRef = useRef<boolean[]>([false, false, false, false, false, false, false]);
   const mountedRef = useRef(true);
   const autoplayBlockedRef = useRef(false);
 
