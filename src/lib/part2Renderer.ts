@@ -3630,14 +3630,25 @@ function drawPart2FrameInternal(
           timeSec,
         );
 
-        // Orange/yellow "I" pops onto circuit diagram ammeter (exact same 62px Comic Sans MS bold style as 57s R0)
+        // Orange/yellow "I" pops above circuit diagram ammeter (exact same 62px Comic Sans MS bold style as 57s R0)
         if (ext >= EXT_P11_I_IN_START) {
           const drawH = targetDrawW * (NEW_AMM_CIRCUIT_H / NEW_AMM_CIRCUIT_W);
           const sf = targetDrawW / NEW_AMM_CIRCUIT_W;
           const diagLeft = targetDiagCenterX - targetDrawW / 2;
           const diagTop = targetDiagCenterY - drawH / 2;
           const ammCx = diagLeft + (NEW_AMM_CIRCUIT_METER_SRC.x + NEW_AMM_CIRCUIT_METER_SRC.w / 2) * sf;
-          const ammLabelCy = diagTop + (NEW_AMM_CIRCUIT_METER_SRC.y + 34) * sf;
+          const ammTopY = diagTop + NEW_AMM_CIRCUIT_METER_SRC.y * sf;
+
+          ctx.save();
+          ctx.textBaseline = 'middle';
+          ctx.font = `700 62px ${COMIC_FONT_FAMILY}`;
+          const iMetrics = ctx.measureText('I');
+          const iDescent =
+            iMetrics.actualBoundingBoxDescent && iMetrics.actualBoundingBoxDescent > 0
+              ? iMetrics.actualBoundingBoxDescent
+              : 62 * 0.36;
+          ctx.restore();
+          const ammLabelCy = ammTopY - iDescent - 8;
 
           const iP = clamp01((ext - EXT_P11_I_IN_START) / (EXT_P11_I_IN_END - EXT_P11_I_IN_START));
           const iScale = Math.max(0.01, easeOutBack(iP));
@@ -4500,14 +4511,37 @@ function drawPart2FrameInternal(
     }
   }
 
-  // 5.5 Orange Comic Sans MS "Ue" on voltmeter dial, "I" on ammeter dial -> fly down -> "Pe = Ue · I"
+  // 5.5 Orange Comic Sans MS "Ue" above voltmeter, "I" above ammeter (bottom edges flush with voltmeter top edge) -> fly down -> "Pe = Ue · I"
   if (inExtended && ext >= EXT_LABELS_IN_START) {
-    const voltCx = liveDiagLeft + (VOLTMETER_SRC.x + VOLTMETER_SRC.w / 2) * targetScaleFactor;
-    const voltLabelStartY = targetDiagTop + (VOLTMETER_SRC.y + 39) * targetScaleFactor;
-    const ammCx = liveDiagLeft + (AMMETER_SRC.x + AMMETER_SRC.w / 2) * targetScaleFactor;
-    const ammLabelStartY = targetDiagTop + (AMMETER_SRC.y + 38) * targetScaleFactor;
-
     const labelFontStart = 104;
+    const voltTopY = targetDiagTop + VOLTMETER_SRC.y * targetScaleFactor;
+    ctx.save();
+    ctx.textBaseline = 'middle';
+    ctx.font = `700 ${Math.round(labelFontStart)}px ${COMIC_FONT_FAMILY}`;
+    const uStartMetrics = ctx.measureText('U');
+    const uStartDescent =
+      uStartMetrics.actualBoundingBoxDescent && uStartMetrics.actualBoundingBoxDescent > 0
+        ? uStartMetrics.actualBoundingBoxDescent
+        : labelFontStart * 0.36;
+    const iStartMetrics = ctx.measureText('I');
+    const iStartDescent =
+      iStartMetrics.actualBoundingBoxDescent && iStartMetrics.actualBoundingBoxDescent > 0
+        ? iStartMetrics.actualBoundingBoxDescent
+        : labelFontStart * 0.36;
+    const eStartSize = labelFontStart * 0.64;
+    ctx.font = `700 ${Math.round(eStartSize)}px ${COMIC_FONT_FAMILY}`;
+    const eStartMetrics = ctx.measureText('e');
+    const eStartDescent =
+      eStartMetrics.actualBoundingBoxDescent && eStartMetrics.actualBoundingBoxDescent > 0
+        ? eStartMetrics.actualBoundingBoxDescent
+        : eStartSize * 0.28;
+    ctx.restore();
+
+    const ueBottomOffset = Math.max(uStartDescent, labelFontStart * 0.2 + eStartDescent);
+    const voltCx = liveDiagLeft + (VOLTMETER_SRC.x + VOLTMETER_SRC.w / 2) * targetScaleFactor;
+    const voltLabelStartY = voltTopY - ueBottomOffset;
+    const ammCx = liveDiagLeft + (AMMETER_SRC.x + AMMETER_SRC.w / 2) * targetScaleFactor;
+    const ammLabelStartY = voltTopY - iStartDescent;
     const formulaFontSize = 116;
     const formulaY = 1615; // shifted down 5mm (+70px) from 1545
     const formulaCenterX = 540;
