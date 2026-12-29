@@ -96,7 +96,7 @@ export interface Part2Config {
 }
 
 export const DEFAULT_PART2_CONFIG: Part2Config = {
-  durationSec: 103.0,
+  durationSec: 104.0,
   transitionDurationSec: PART2_DEFAULT_TRANSITION_SEC,
   centerHoldDurationSec: PART2_DEFAULT_CENTER_HOLD_SEC,
   diagramScale: 0.63,
@@ -231,8 +231,19 @@ const EXT_P11_SWITCH_CLOSE_START = 76.75; // 92.95s: knife switch closes
 const EXT_P11_SWITCH_CLOSE_END = 77.2; // 93.40s: current begins flowing, bulb dimly glows
 const EXT_P11_SLIDE_MID_START = 77.4; // 93.60s: slider P moves up to middle -> brighter bulb, needle mid
 const EXT_P11_SLIDE_MID_END = 78.55; // 94.75s
-const EXT_P11_I_IN_START = 78.65; // 94.85s: "I" label (same font & size as 57s R0) pops onto circuit ammeter
+const P11_LABEL_FONT_SIZE = 76; // enlarged +2 sizes from 62px (shared across circuit I, tray I/R0, and U = I · R0)
+const EXT_P11_I_IN_START = 78.65; // 94.85s: "I" label pops above circuit ammeter
 const EXT_P11_I_IN_END = 79.2; // 95.40s
+// Phase 11c (96.20s -> 104.00s): tool tray emphasis frames -> I & R0 appear on left -> move left into I·R0 -> U= appears
+const EXT_P11C_HL_START = 80.0; // 96.20s: tool tray ammeter & fixed resistor emphasis boxes reappear
+const EXT_P11C_LABELS_START = 80.8; // 97.00s: I left of ammeter box & R0 left of resistor box pop in
+const EXT_P11C_LABELS_END = 81.35; // 97.55s
+const EXT_P11C_MOVE_START = 81.8; // 98.00s: I & R0 move smoothly leftward into circuit center
+const EXT_P11C_MOVE_END = 82.9; // 99.10s
+const EXT_P11C_DOT_START = 82.7; // 98.90s: "·" pops in between I & R0 to form I·R0
+const EXT_P11C_DOT_END = 83.08; // 99.28s
+const EXT_P11C_UEQ_START = 83.15; // 99.35s: "U=" pops in to the left of I·R0
+const EXT_P11C_UEQ_END = 83.75; // 99.95s
 
 const NEW_AMM_SW_PIVOT = { x: 287, y: 100 };
 const NEW_AMM_BULB_CENTER = { x: 114.5, y: 385 };
@@ -296,6 +307,8 @@ export function getPart2Cues(config: Part2Config): Part2Cue[] {
       { time: r(ext0 + EXT_P11_NEW_IN_END + 0.2), label: `${(ext0 + EXT_P11_OLD_OUT_START).toFixed(1)}s 消隐换新电路` },
       { time: r(ext0 + EXT_P11_SWITCH_CLOSE_END + 0.1), label: `${(ext0 + EXT_P11_SLIDE_BOT_START).toFixed(1)}s 闭合并上滑` },
       { time: r(ext0 + EXT_P11_I_IN_END + 0.1), label: `${(ext0 + EXT_P11_I_IN_START).toFixed(1)}s 电流表显示I` },
+      { time: r(ext0 + EXT_P11C_LABELS_END + 0.1), label: `${(ext0 + EXT_P11C_HL_START).toFixed(1)}s 工具强调/I与R0` },
+      { time: r(ext0 + EXT_P11C_UEQ_END + 0.1), label: `${(ext0 + EXT_P11C_MOVE_START).toFixed(1)}s U=I·R0` },
     ];
   }
   const D = Math.max(0.5, config.transitionDurationSec);
@@ -338,6 +351,8 @@ export function getPart2Cues(config: Part2Config): Part2Cue[] {
     { time: r(ext0 + EXT_P11_NEW_IN_END + 0.2), label: `${(ext0 + EXT_P11_OLD_OUT_START).toFixed(1)}s 消隐换新电路` },
     { time: r(ext0 + EXT_P11_SWITCH_CLOSE_END + 0.1), label: `${(ext0 + EXT_P11_SLIDE_BOT_START).toFixed(1)}s 闭合并上滑` },
     { time: r(ext0 + EXT_P11_I_IN_END + 0.1), label: `${(ext0 + EXT_P11_I_IN_START).toFixed(1)}s 电流表显示I` },
+    { time: r(ext0 + EXT_P11C_LABELS_END + 0.1), label: `${(ext0 + EXT_P11C_HL_START).toFixed(1)}s 工具强调/I与R0` },
+    { time: r(ext0 + EXT_P11C_UEQ_END + 0.1), label: `${(ext0 + EXT_P11C_MOVE_START).toFixed(1)}s U=I·R0` },
   ];
 }
 
@@ -3630,7 +3645,7 @@ function drawPart2FrameInternal(
           timeSec,
         );
 
-        // Orange/yellow "I" pops above circuit diagram ammeter (exact same 62px Comic Sans MS bold style as 57s R0)
+        // Orange/yellow "I" pops above circuit diagram ammeter (enlarged +2 sizes to 76px, shifted up 1mm = 14px)
         if (ext >= EXT_P11_I_IN_START) {
           const drawH = targetDrawW * (NEW_AMM_CIRCUIT_H / NEW_AMM_CIRCUIT_W);
           const sf = targetDrawW / NEW_AMM_CIRCUIT_W;
@@ -3641,14 +3656,14 @@ function drawPart2FrameInternal(
 
           ctx.save();
           ctx.textBaseline = 'middle';
-          ctx.font = `700 62px ${COMIC_FONT_FAMILY}`;
+          ctx.font = `700 ${P11_LABEL_FONT_SIZE}px ${COMIC_FONT_FAMILY}`;
           const iMetrics = ctx.measureText('I');
           const iDescent =
             iMetrics.actualBoundingBoxDescent && iMetrics.actualBoundingBoxDescent > 0
               ? iMetrics.actualBoundingBoxDescent
-              : 62 * 0.36;
+              : P11_LABEL_FONT_SIZE * 0.36;
           ctx.restore();
-          const ammLabelCy = ammTopY - iDescent - 8;
+          const ammLabelCy = ammTopY - iDescent - 8 - 14; // up 1mm (-14px)
 
           const iP = clamp01((ext - EXT_P11_I_IN_START) / (EXT_P11_I_IN_END - EXT_P11_I_IN_START));
           const iScale = Math.max(0.01, easeOutBack(iP));
@@ -3658,7 +3673,7 @@ function drawPart2FrameInternal(
           ctx.globalAlpha = iAlpha;
           ctx.translate(ammCx, ammLabelCy);
           ctx.scale(iScale, iScale);
-          drawOrangeText(ctx, 'I', 0, 0, 62, 'center');
+          drawOrangeText(ctx, 'I', 0, 0, P11_LABEL_FONT_SIZE, 'center');
           ctx.restore();
         }
       }
@@ -3819,6 +3834,134 @@ function drawPart2FrameInternal(
           p10HlElapsed,
         );
         ctx.restore();
+      }
+    }
+
+    // Phase 11c (96.20s+): tool tray ammeter & fixed resistor emphasis boxes reappear ->
+    // I & R0 pop in to their left -> move leftward into circuit center to form I · R0 -> U= appears on the left
+    if (ext >= EXT_P11C_HL_START) {
+      const p11cHlElapsed = ext - EXT_P11C_HL_START;
+      // (1) Tool tray ammeter & fixed resistor emphasis frames
+      drawFocusEmphasis(
+        ctx,
+        p10TrayCenterX - p10AmmW / 2 - 14,
+        p10AmmSlotY - p10AmmH / 2 - 12,
+        p10AmmW + 28,
+        p10AmmH + 24,
+        18,
+        p11cHlElapsed,
+      );
+      drawFocusEmphasis(
+        ctx,
+        p10TrayCenterX - p10ResW / 2 - 14,
+        p10ResSlotY - p10ResH / 2 - 20,
+        p10ResW + 28,
+        p10ResH + 40,
+        16,
+        p11cHlElapsed,
+      );
+
+      // (2) I (left of ammeter box) & R0 (left of resistor box) -> (3) glide left to form U = I · R0
+      if (ext >= EXT_P11C_LABELS_START) {
+        const fs = P11_LABEL_FONT_SIZE;
+        ctx.save();
+        ctx.font = `700 ${fs}px ${COMIC_FONT_FAMILY}`;
+        const uW = ctx.measureText('U').width;
+        const eqW = ctx.measureText('=').width;
+        const iW = ctx.measureText('I').width;
+        const dotW = ctx.measureText('·').width;
+        const r0W = measureR0Width(ctx, fs);
+        ctx.restore();
+
+        const gapUEq = 14;
+        const gapEqI = 18;
+        const gapDot = 14;
+        const totalFormulaW = uW + gapUEq + eqW + gapEqI + iW + gapDot + dotW + gapDot + r0W;
+
+        // Centered neatly in the open interior of the circuit diagram (x: 47..587, y: 740..960)
+        const formulaCx = 317;
+        const formulaCy = 840;
+        const startX = formulaCx - totalFormulaW / 2;
+        const uCx = startX + uW / 2;
+        const eqCx = startX + uW + gapUEq + eqW / 2;
+        const iTargetCx = startX + uW + gapUEq + eqW + gapEqI + iW / 2;
+        const dotCx = iTargetCx + iW / 2 + gapDot + dotW / 2;
+        const r0TargetCx = dotCx + dotW / 2 + gapDot + r0W / 2;
+
+        // Starting column cleanly to the left of the tool tray border (788) & emphasis boxes (816/825)
+        const startColCx = TRAY.left - 8 - r0W / 2;
+
+        const lblP = clamp01(
+          (ext - EXT_P11C_LABELS_START) / (EXT_P11C_LABELS_END - EXT_P11C_LABELS_START),
+        );
+        const lblScale = ext < EXT_P11C_MOVE_START ? Math.max(0.01, easeOutBack(lblP)) : 1;
+        const lblAlpha = clamp01(lblP * 1.8);
+
+        const moveP =
+          ext >= EXT_P11C_MOVE_START
+            ? easeInOutCubic(
+                clamp01((ext - EXT_P11C_MOVE_START) / (EXT_P11C_MOVE_END - EXT_P11C_MOVE_START)),
+              )
+            : 0;
+
+        const iCurX = startColCx + (iTargetCx - startColCx) * moveP;
+        const iCurY = p10AmmSlotY + (formulaCy - p10AmmSlotY) * moveP;
+        const r0CurX = startColCx + (r0TargetCx - startColCx) * moveP;
+        const r0CurY = p10ResSlotY + (formulaCy - p10ResSlotY) * moveP;
+
+        // Draw I
+        ctx.save();
+        ctx.globalAlpha = lblAlpha;
+        ctx.translate(iCurX, iCurY);
+        ctx.scale(lblScale, lblScale);
+        drawOrangeText(ctx, 'I', 0, 0, fs, 'center');
+        ctx.restore();
+
+        // Draw R0 (0 as subscript)
+        ctx.save();
+        ctx.globalAlpha = lblAlpha;
+        ctx.translate(r0CurX, r0CurY);
+        ctx.scale(lblScale, lblScale);
+        drawOrangeR0(ctx, 0, 0, fs);
+        ctx.restore();
+
+        // Draw "·" between I and R0
+        if (ext >= EXT_P11C_DOT_START) {
+          const dotP = clamp01(
+            (ext - EXT_P11C_DOT_START) / (EXT_P11C_DOT_END - EXT_P11C_DOT_START),
+          );
+          const dotScale = Math.max(0.01, easeOutBack(dotP));
+          ctx.save();
+          ctx.globalAlpha = clamp01(dotP * 1.8);
+          ctx.translate(dotCx, formulaCy);
+          ctx.scale(dotScale, dotScale);
+          drawOrangeText(ctx, '·', 0, 0, fs * 1.05, 'center');
+          ctx.restore();
+        }
+
+        // Draw "U =" to the left of I · R0
+        if (ext >= EXT_P11C_UEQ_START) {
+          const ueqP = clamp01(
+            (ext - EXT_P11C_UEQ_START) / (EXT_P11C_UEQ_END - EXT_P11C_UEQ_START),
+          );
+          const ueqScale = Math.max(0.01, easeOutBack(ueqP));
+          const ueqSlide = (1 - easeOutCubic(ueqP)) * -20;
+          const ueqAlpha = clamp01(ueqP * 1.7);
+
+          ctx.save();
+          ctx.globalAlpha = ueqAlpha;
+          ctx.translate(uCx + ueqSlide, formulaCy);
+          ctx.scale(ueqScale, ueqScale);
+          drawOrangeText(ctx, 'U', 0, 0, fs, 'center');
+          ctx.restore();
+
+          ctx.save();
+          ctx.globalAlpha = ueqAlpha;
+          ctx.translate(eqCx + ueqSlide, formulaCy);
+          ctx.scale(ueqScale, ueqScale);
+          drawOrangeText(ctx, '=', 0, 0, fs, 'center');
+          ctx.restore();
+        }
       }
     }
 
