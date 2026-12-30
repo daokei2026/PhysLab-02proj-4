@@ -12,6 +12,11 @@ import {
   PART2_DING2_URL,
   PART2_DING_START_SEC,
   PART2_DING_URL,
+  PART2_SWITCH_CLICK1_START_SEC,
+  PART2_SWITCH_CLICK2_START_SEC,
+  PART2_SWITCH_CLICK3_START_SEC,
+  PART2_SWITCH_CLICK4_START_SEC,
+  PART2_SWITCH_CLICK_URL,
   PART2_VOICEOVER2_START_SEC,
   PART2_VOICEOVER2_URL,
   PART2_VOICEOVER3_START_SEC,
@@ -59,6 +64,10 @@ const AUDIO_TRACKS = [
   { url: PART2_VOICEOVER8_URL, startSec: PART2_VOICEOVER8_START_SEC, fallbackDur: 16.36 },
   { url: PART2_VOICEOVER9_URL, startSec: PART2_VOICEOVER9_START_SEC, fallbackDur: 20.26 },
   { url: PART2_DING2_URL, startSec: PART2_DING2_START_SEC, fallbackDur: 0.85 },
+  { url: PART2_SWITCH_CLICK_URL, startSec: PART2_SWITCH_CLICK1_START_SEC, fallbackDur: 0.22 },
+  { url: PART2_SWITCH_CLICK_URL, startSec: PART2_SWITCH_CLICK2_START_SEC, fallbackDur: 0.22 },
+  { url: PART2_SWITCH_CLICK_URL, startSec: PART2_SWITCH_CLICK3_START_SEC, fallbackDur: 0.22 },
+  { url: PART2_SWITCH_CLICK_URL, startSec: PART2_SWITCH_CLICK4_START_SEC, fallbackDur: 0.22 },
 ] as const;
 
 const TRACK_PREFETCH_LEAD_SEC = 4.0;
@@ -497,7 +506,7 @@ export function Part2Stage({
     <div className="flex flex-col items-center gap-4">
       {AUDIO_TRACKS.map((track, idx) => (
         <audio
-          key={track.url}
+          key={`${track.url}-${track.startSec}`}
           ref={(el) => {
             audioRefs.current[idx] = el;
           }}

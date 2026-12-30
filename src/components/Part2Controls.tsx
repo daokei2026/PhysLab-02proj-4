@@ -91,11 +91,11 @@ export function Part2Controls({
 
             <div>
               <span className="mb-1.5 block text-xs text-[#5E6573]">动画字母颜色</span>
-              <div className="grid grid-cols-2 gap-1 rounded-lg bg-[#F1F3F7] p-1">
+              <div className="grid grid-cols-3 gap-1 rounded-lg bg-[#F1F3F7] p-1">
                 <button
                   type="button"
                   onClick={() => onChange({ letterColorMode: 'yellow' })}
-                  className={`inline-flex items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                     config.letterColorMode === 'yellow'
                       ? 'bg-white text-[#1E408A] shadow-xs'
                       : 'text-[#525A69]'
@@ -109,8 +109,23 @@ export function Part2Controls({
                 </button>
                 <button
                   type="button"
+                  onClick={() => onChange({ letterColorMode: 'bright-yellow' })}
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                    config.letterColorMode === 'bright-yellow'
+                      ? 'bg-white text-[#1E408A] shadow-xs'
+                      : 'text-[#525A69]'
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="h-2.5 w-2.5 rounded-full bg-[#FFFF00] ring-1 ring-black/15"
+                  />
+                  亮黄色
+                </button>
+                <button
+                  type="button"
                   onClick={() => onChange({ letterColorMode: 'white' })}
-                  className={`inline-flex items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                     config.letterColorMode === 'white'
                       ? 'bg-white text-[#1E408A] shadow-xs'
                       : 'text-[#525A69]'
