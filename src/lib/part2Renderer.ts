@@ -285,22 +285,23 @@ const EXT_P11E_DOT_END = 112.05;
 // Phase 11f (130.00s / 2:10): capsule stays stationary; only the wire junction endpoints slide down both side wires to bulb left & ammeter right
 const EXT_P11F_DROP_START = 113.8; // 130.00s (2:10)
 const EXT_P11F_DROP_END = 114.95; // 131.15s
-// Phase 11g (131.50s -> 133.25s): rheostat P slides up 2mm (28px canvas), bulb brightens strongly, needles deflect to 2/3 full scale, then U shifts left & subscript "e" pops in with soft "叮"
+// Phase 11g (131.50s -> 139.00s): pointer hand moves rheostat P up 2mm (28px canvas), bulb brightens strongly, needles deflect to 2/3 full scale, then U shifts left & subscript "e" pops in with soft "叮" and pulses until 2:19s
 const EXT_P11G_SLIDE_UP_START = 115.3; // 131.50s
 const EXT_P11G_SLIDE_UP_END = 116.5; // 132.70s
 const EXT_P11G_UE_IN_START = 116.55; // 132.75s (synced with PART2_DING2_START_SEC = 16.2 + 116.55 = 132.75)
 const EXT_P11G_UE_IN_END = 117.05; // 133.25s
-// Phase 12 (134.10s -> 141.50s): white Pe=Ue·I (+3 sizes) at bottom center -> I0·R0 replaces Ue (capsule vanishes) -> IL replaces I -> scale emphasis pulse (no box)
+const EXT_P11G_UE_PULSE_END = 122.8; // 139.00s (2:19): Ue stops pulsing inside capsule
+// Phase 12 (140.40s -> 152.00s): white Pe=Ue·I (+3 sizes) at bottom center -> I0·R0 replaces Ue at 2:23s -> IL replaces I at 2:24s -> double scale emphasis pulse (no box)
 const P12_FORMULA_FONT_SIZE = 94; // +3 sizes larger than P11_LABEL_FONT_SIZE (69px)
-const EXT_P12_FORMULA_IN_START = 117.9; // 134.10s: Pe = Ue · I appears in bottom center blank area
-const EXT_P12_FORMULA_IN_END = 118.55; // 134.75s
-const EXT_P12_SUB_UE_START = 119.3; // 135.50s: I0 · R0 flies down to replace Ue; capsule, Ue= & lead lines vanish
-const EXT_P12_CAPSULE_OUT_END = 119.75; // 135.95s: capsule box & lead lines completely gone
-const EXT_P12_SUB_UE_END = 120.45; // 136.65s: I0 · R0 settled in place of Ue
-const EXT_P12_SUB_I_START = 121.05; // 137.25s: IL flies from circuit down to replace I
-const EXT_P12_SUB_I_END = 122.15; // 138.35s: IL settled in place of I -> Pe = I0 · R0 · IL
-const EXT_P12_EMPHASIS_START = 122.6; // 138.80s: whole bottom formula zoom-in/zoom-out emphasis (no rounded box)
-const EXT_P12_EMPHASIS_DUR = 0.85; // 139.65s
+const EXT_P12_FORMULA_IN_START = 124.2; // 140.40s: Pe = Ue · I appears in bottom center blank area
+const EXT_P12_FORMULA_IN_END = 124.85; // 141.05s
+const EXT_P12_SUB_UE_START = 126.8; // 143.00s (2:23): I0 · R0 flies down to replace Ue; capsule, Ue= & lead lines vanish
+const EXT_P12_CAPSULE_OUT_END = 127.25; // 143.45s: capsule box & lead lines completely gone
+const EXT_P12_SUB_UE_END = 127.75; // 143.95s: I0 · R0 settled in place of Ue
+const EXT_P12_SUB_I_START = 127.8; // 144.00s (2:24): IL flies from circuit down to replace I
+const EXT_P12_SUB_I_END = 128.9; // 145.10s: IL settled in place of I -> Pe = I0 · R0 · IL
+const EXT_P12_EMPHASIS_START = 129.35; // 145.55s: whole bottom formula zoom-in/zoom-out emphasis twice (no rounded box)
+const EXT_P12_EMPHASIS_DUR = 1.65; // 147.20s (two pulses)
 const NEW_PAR_RHEO_ORIG_Y = 226.0;
 const NEW_PAR_RHEO_UP_Y = 206.9; // moved upward by 2mm (28px / 1.4664 ≈ 19.1 source px)
 const NEW_PAR_RHEO_RECT = { x: 375, y: 207, w: 53, h: 38 };
@@ -4345,6 +4346,41 @@ function drawPart2FrameInternal(
           );
         }
 
+        // Bright-yellow upward-pointing hand cue (0.9x size, same style as 1:10s) moving straight up with vertical rheostat slider P
+        const p11gHandEnterStart = EXT_P11G_SLIDE_UP_START - 0.28;
+        const p11gHandFadeStart = EXT_P11G_SLIDE_UP_END + 0.22;
+        const p11gHandFadeDur = 0.35;
+        let p11gHandAlpha = 0;
+        let p11gHandOffsetY = 0;
+        if (ext >= p11gHandEnterStart && ext <= p11gHandFadeStart + p11gHandFadeDur) {
+          if (ext < EXT_P11G_SLIDE_UP_START) {
+            const enterP = easeOutCubic(clamp01((ext - p11gHandEnterStart) / 0.28));
+            p11gHandAlpha = enterP;
+            p11gHandOffsetY = (1 - enterP) * 18;
+          } else if (ext <= p11gHandFadeStart) {
+            p11gHandAlpha = 1;
+            p11gHandOffsetY = 0;
+          } else {
+            const exitP = easeInOutCubic(
+              clamp01((ext - p11gHandFadeStart) / p11gHandFadeDur),
+            );
+            p11gHandAlpha = 1 - exitP;
+            p11gHandOffsetY = exitP * 14;
+          }
+        }
+        if (p11gHandAlpha > 0.005) {
+          const tipX = diagLeft + 387.5 * sf;
+          const tipY = diagTop + (parSliderY + 17) * sf + 4 + p11gHandOffsetY;
+          drawBrightYellowPointerHand(
+            ctx,
+            assets.pointerHand,
+            tipX,
+            tipY,
+            165 * 0.9,
+            p11gHandAlpha,
+          );
+        }
+
         // Orange/yellow "IL" (L uppercase subscript) pops above lower circuit ammeter and follows it down smoothly;
         // once Phase 12 Step 3 begins (EXT_P12_SUB_I_START), it lifts off and flies down to replace "I" in the bottom formula
         if (ext >= EXT_P11_I_IN_START) {
@@ -4983,10 +5019,30 @@ function drawPart2FrameInternal(
             const ueqSlide = (1 - easeOutCubic(ueqP)) * -20;
             const ueqAlpha = clamp01(ueqP * 1.7) * capsuleFadeOut;
 
+            // Repeating scale-up/scale-down pulse on Ue (U + subscript e together) from pop-in settle until 2:19s
+            let uePulseScale = 1;
+            if (ext >= EXT_P11G_UE_IN_END && ext <= EXT_P11G_UE_PULSE_END) {
+              const pulseElapsed = ext - EXT_P11G_UE_IN_END;
+              const pulseDur = EXT_P11G_UE_PULSE_END - EXT_P11G_UE_IN_END;
+              const fadeWindow = Math.min(0.4, pulseDur * 0.15);
+              const env =
+                pulseElapsed > pulseDur - fadeWindow
+                  ? clamp01((pulseDur - pulseElapsed) / fadeWindow)
+                  : 1;
+              uePulseScale = 1 + 0.22 * (0.5 - 0.5 * Math.cos(pulseElapsed * Math.PI * 3.0)) * env;
+            }
+            const ueGroupScale = ueqScale * uePulseScale;
+            const ueGroupCx = uCx + (uW + ueExtraW * ueShiftP) * 0.5 - uW * 0.5;
+            const eBaseCx = uCx + uW / 2;
+
             ctx.save();
             ctx.globalAlpha = ueqAlpha;
+            ctx.translate(ueGroupCx + ueqSlide, capsuleTextCy);
+            ctx.scale(ueGroupScale, ueGroupScale);
+            ctx.translate(-(ueGroupCx + ueqSlide), -capsuleTextCy);
+
+            ctx.save();
             ctx.translate(uCx + ueqSlide, capsuleTextCy);
-            ctx.scale(ueqScale, ueqScale);
             drawOrangeText(ctx, 'U', 0, 0, fs, 'center');
             ctx.restore();
 
@@ -4998,14 +5054,15 @@ function drawPart2FrameInternal(
               ctx.restore();
               const eScale = Math.max(0.01, easeOutBack(ueInRaw)) * (0.9 + 0.1 * capsuleFadeOut);
               const eAlpha = clamp01(ueInRaw * 1.8) * capsuleFadeOut;
-              const eCx = uCx + uW / 2 + ew * 0.42 + ueqSlide;
+              const eCx = eBaseCx + ew * 0.42 + ueqSlide;
               ctx.save();
               ctx.globalAlpha = eAlpha;
               ctx.translate(eCx, capsuleTextCy + fs * 0.2);
-              ctx.scale(eScale, eScale);
+              ctx.scale(eScale / Math.max(0.01, ueqScale), eScale / Math.max(0.01, ueqScale));
               drawOrangeText(ctx, 'e', 0, 0, subESize, 'center');
               ctx.restore();
             }
+            ctx.restore();
 
             ctx.save();
             ctx.globalAlpha = ueqAlpha;
@@ -5027,7 +5084,7 @@ function drawPart2FrameInternal(
         if (ext >= EXT_P12_FORMULA_IN_START) {
           const p12Fs = P12_FORMULA_FONT_SIZE;
           const p12FormulaCx = CANVAS_WIDTH / 2;
-          const p12FormulaY = 1705;
+          const p12FormulaY = 1635; // moved upward 5mm (-70px) from 1705
 
           ctx.save();
           ctx.font = `700 ${p12Fs}px ${COMIC_FONT_FAMILY}`;
@@ -5132,16 +5189,25 @@ function drawPart2FrameInternal(
             p12GapDot +
             curSlot2W / 2;
 
-          // Step 4: Whole-formula scale-up / scale-down emphasis pulse (pure scale, no rounded box)
+          // Step 4: Whole-formula scale-up / scale-down emphasis pulse TWICE (pure scale, no rounded box)
           const p12EmphElapsed = ext - EXT_P12_EMPHASIS_START;
           let p12EmphScale = 1;
           if (p12EmphElapsed > 0 && p12EmphElapsed < EXT_P12_EMPHASIS_DUR) {
-            if (p12EmphElapsed < 0.28) {
-              p12EmphScale = 1 + 0.2 * easeOutCubic(p12EmphElapsed / 0.28);
-            } else {
-              p12EmphScale =
-                1.2 -
-                0.2 * easeInOutCubic((p12EmphElapsed - 0.28) / (EXT_P12_EMPHASIS_DUR - 0.28));
+            const singleDur = 0.72;
+            const gapDur = 0.21;
+            const localT =
+              p12EmphElapsed < singleDur
+                ? p12EmphElapsed
+                : p12EmphElapsed >= singleDur + gapDur
+                  ? p12EmphElapsed - (singleDur + gapDur)
+                  : -1;
+            if (localT >= 0 && localT < singleDur) {
+              if (localT < 0.24) {
+                p12EmphScale = 1 + 0.2 * easeOutCubic(localT / 0.24);
+              } else {
+                p12EmphScale =
+                  1.2 - 0.2 * easeInOutCubic((localT - 0.24) / (singleDur - 0.24));
+              }
             }
           }
 
@@ -5433,7 +5499,7 @@ function drawPart2FrameInternal(
     if (handAlpha > 0.005) {
       const tipCanvasX = liveDiagLeft + dualSliderX * targetScaleFactor;
       const tipCanvasY = targetDiagTop + 467 * targetScaleFactor + 2 + handOffsetY;
-      drawBrightYellowPointerHand(ctx, assets.pointerHand, tipCanvasX, tipCanvasY, 165, handAlpha);
+      drawBrightYellowPointerHand(ctx, assets.pointerHand, tipCanvasX, tipCanvasY, 165 * 0.9, handAlpha);
     }
   } else if (inDualVoltFinal && isImageReady(assets.dualVoltDiagram)) {
     drawDualVoltFinalDiagram(
