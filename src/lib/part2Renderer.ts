@@ -44,7 +44,7 @@ export const PART2_VOICEOVER2_START_SEC = 16.0;
 export const PART2_VOICEOVER3_URL = '/assets/aistudio/____3__7705f411.wav?v=3';
 export const PART2_VOICEOVER3_START_SEC = 32.0;
 export const PART2_VOICEOVER4_URL = '/assets/aistudio/____6__f62af013.wav?v=2';
-export const PART2_VOICEOVER4_START_SEC = 59.0;
+export const PART2_VOICEOVER4_START_SEC = 55.7; // removes 56s-59s gap (VO3 speech ends 55.95s; VO4 has 0.55s lead silence -> speaks at 56.25s)
 export const PART2_VOICEOVER5_URL = '/assets/aistudio/part2-voiceover-v5.wav?v=1';
 export const PART2_VOICEOVER5_START_SEC = 79.0;
 export const PART2_VOICEOVER6_URL = '/assets/aistudio/part2-voiceover-v6.wav?v=1';
@@ -502,110 +502,15 @@ const RIGHT_RED_WIRE = { r: 204, g: 0, b: 0 }; // #CC0000
 const CIRCUIT_WIRE_HEX = '#7492C6';
 const LEFT_WIRE_START = { x: 246.5, y: 274.0 };
 const RIGHT_WIRE_START = { x: 367.5, y: 275.36 };
-const WIRE_STROKE_W = 7.5;
+const WIRE_STROKE_W = 6.25;
 const WIRE_MID = {
   x: (LEFT_WIRE_START.x + RIGHT_WIRE_START.x) / 2,
   y: (LEFT_WIRE_START.y + RIGHT_WIRE_START.y) / 2,
 };
 
-const slateBlueWireCache = new WeakMap<HTMLImageElement, HTMLCanvasElement>();
-
-/**
- * Uniformly thickens original pure red and dark-maroon circuit wires by 1px (6px -> 8px)
- * while preserving their original red/black colors for open (unclosed) circuit states.
- * Leaves components (resistors, meters, bulbs, rheostat coils, switch handle) intact.
- */
-function restyleCircuitWiresToSlateBlue(img: HTMLImageElement): HTMLCanvasElement {
-  const cached = slateBlueWireCache.get(img);
-  if (cached) return cached;
-
-  const w = img.naturalWidth || img.width;
-  const h = img.naturalHeight || img.height;
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext('2d', { willReadFrequently: true });
-  if (!ctx || w <= 0 || h <= 0) {
-    return canvas;
-  }
-
-  ctx.drawImage(img, 0, 0, w, h);
-  const imgData = ctx.getImageData(0, 0, w, h);
-  const src = imgData.data;
-  const total = w * h;
-  const core = new Uint8Array(total);
-
-  for (let i = 0; i < total; i++) {
-    const p = i * 4;
-    const a = src[p + 3];
-    if (a < 25) continue;
-    const r = src[p];
-    const g = src[p + 1];
-    const b = src[p + 2];
-    const isRedWire = r >= 150 && g <= 22 && b <= 22;
-    const isDarkWire = r >= 26 && r <= 82 && g <= 10 && b <= 10 && r >= g + 22;
-    if (isRedWire || isDarkWire) {
-      core[i] = 1;
-    }
-  }
-
-  const cov = new Float32Array(total);
-  const nearR = new Uint8Array(total);
-  const nearG = new Uint8Array(total);
-  const nearB = new Uint8Array(total);
-
-  const spread = (nIdx: number, cVal: number, r: number, g: number, b: number) => {
-    if (cov[nIdx] < cVal) {
-      cov[nIdx] = cVal;
-      nearR[nIdx] = r;
-      nearG[nIdx] = g;
-      nearB[nIdx] = b;
-    }
-  };
-
-  for (let y = 0; y < h; y++) {
-    const row = y * w;
-    for (let x = 0; x < w; x++) {
-      const idx = row + x;
-      if (!core[idx]) continue;
-      const p = idx * 4;
-      const cr = src[p];
-      const cg = src[p + 1];
-      const cb = src[p + 2];
-      spread(idx, 1.0, cr, cg, cb);
-      if (x > 0) spread(idx - 1, 0.75, cr, cg, cb);
-      if (x < w - 1) spread(idx + 1, 0.75, cr, cg, cb);
-      if (y > 0) spread(idx - w, 0.75, cr, cg, cb);
-      if (y < h - 1) spread(idx + w, 0.75, cr, cg, cb);
-      if (x > 0 && y > 0) spread(idx - w - 1, 0.45, cr, cg, cb);
-      if (x < w - 1 && y > 0) spread(idx - w + 1, 0.45, cr, cg, cb);
-      if (x > 0 && y < h - 1) spread(idx + w - 1, 0.45, cr, cg, cb);
-      if (x < w - 1 && y < h - 1) spread(idx + w + 1, 0.45, cr, cg, cb);
-    }
-  }
-
-  for (let i = 0; i < total; i++) {
-    const c = cov[i];
-    if (c <= 0 || core[i]) continue;
-    const p = i * 4;
-    const r = src[p];
-    const g = src[p + 1];
-    const b = src[p + 2];
-    const a = src[p + 3];
-    const isOrigTransparent = a < 200;
-    const isReddishFringe = r > g + 14 && r > b + 14;
-    const isDarkMaroonFringe = r <= 96 && g <= 38 && b <= 38 && r >= g + 6;
-    if (isOrigTransparent || isReddishFringe || isDarkMaroonFringe) {
-      src[p] = nearR[i];
-      src[p + 1] = nearG[i];
-      src[p + 2] = nearB[i];
-      src[p + 3] = Math.max(a, Math.round(255 * c));
-    }
-  }
-
-  ctx.putImageData(imgData, 0, 0);
-  slateBlueWireCache.set(img, canvas);
-  return canvas;
+/** Returns the original circuit PNG unchanged (restored to pre-thickening original wire thickness). */
+function restyleCircuitWiresToSlateBlue(img: HTMLImageElement): HTMLImageElement {
+  return img;
 }
 
 function renderAmmeterCutoutAndWireMerge(
@@ -1182,7 +1087,7 @@ function drawNewParAmmCurrentFlow(
     ctx.lineJoin = 'round';
     ctx.setLineDash([]);
     ctx.strokeStyle = `rgba(116, 146, 198, ${clamp01(brightness / 0.35).toFixed(3)})`;
-    ctx.lineWidth = WIRE_STROKE_W * scaleFactor + 0.5;
+    ctx.lineWidth = WIRE_STROKE_W * scaleFactor;
     for (const seg of segments) {
       traceRoundedSourcePath(ctx, diagLeft, diagTop, scaleFactor, seg);
       ctx.stroke();
@@ -1375,7 +1280,7 @@ function drawParallelAmmTransitionDiagram(
       // Left dark-brown vertical wire down to sliding bulb left terminal (lands exactly at y=515.5)
       const bulbLeftY = 429.5 + 86.0 * slideP;
       ctx.strokeStyle = '#330000';
-      ctx.lineWidth = WIRE_STROKE_W;
+      ctx.lineWidth = 5.5;
       ctx.beginPath();
       ctx.moveTo(2.5, 282);
       ctx.lineTo(2.5, bulbLeftY);
@@ -1394,7 +1299,7 @@ function drawParallelAmmTransitionDiagram(
       // Right red vertical wire down to sliding lower ammeter elbow (lands at y=553.5)
       const ammRedY = 490.0 + 63.5 * slideP;
       ctx.strokeStyle = '#CC0000';
-      ctx.lineWidth = WIRE_STROKE_W;
+      ctx.lineWidth = 5.5;
       ctx.beginPath();
       ctx.moveTo(388.5, 344);
       ctx.lineTo(388.5, ammRedY);
@@ -1672,7 +1577,7 @@ function drawNewAmmCurrentFlow(
     ctx.lineJoin = 'round';
     ctx.setLineDash([]);
     ctx.strokeStyle = `rgba(116, 146, 198, ${clamp01(brightness / 0.35).toFixed(3)})`;
-    ctx.lineWidth = WIRE_STROKE_W * scaleFactor + 0.5;
+    ctx.lineWidth = WIRE_STROKE_W * scaleFactor;
     for (const seg of mainSegments) {
       traceRoundedSourcePath(ctx, diagLeft, diagTop, scaleFactor, seg);
       ctx.stroke();
@@ -2850,7 +2755,7 @@ function drawCurrentFlow(
     ctx.lineJoin = 'round';
     ctx.setLineDash([]);
     ctx.strokeStyle = `rgba(116, 146, 198, ${clamp01(brightness / 0.35).toFixed(3)})`;
-    ctx.lineWidth = WIRE_STROKE_W * scaleFactor + 0.5;
+    ctx.lineWidth = WIRE_STROKE_W * scaleFactor;
     for (const seg of mainSegments) {
       traceRoundedSourcePath(ctx, diagLeft, diagTop, scaleFactor, seg);
       ctx.stroke();
@@ -3510,7 +3415,7 @@ function drawDualCurrentFlow(
     ctx.lineJoin = 'round';
     ctx.setLineDash([]);
     ctx.strokeStyle = `rgba(116, 146, 198, ${clamp01(brightness / 0.35).toFixed(3)})`;
-    ctx.lineWidth = WIRE_STROKE_W * scaleFactor + 0.5;
+    ctx.lineWidth = WIRE_STROKE_W * scaleFactor;
     for (const seg of mainSegments) {
       traceRoundedSourcePath(ctx, diagLeft, diagTop, scaleFactor, seg);
       ctx.stroke();
