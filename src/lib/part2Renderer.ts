@@ -4638,31 +4638,48 @@ function drawPart2FrameInternal(
             const rightEndX = rightMainWireX;
             const rightEndY = p11dDiagTop + rightDotSrcY * p11dSf;
 
-            const leftCurX = leftStartX + (leftEndX - leftStartX) * leadP;
-            const leftCurY = ovalCy + (leftEndY - ovalCy) * leadP;
-            const rightCurX = rightStartX + (rightEndX - rightStartX) * leadP;
-            const rightCurY = ovalCy + (rightEndY - ovalCy) * leadP;
+            // Graceful outward-bowing quadratic Bezier curves leaving horizontally from oval ends into the junction dots
+            const leftCpX = leftEndX - 10;
+            const leftCpY = ovalCy;
+            const rightCpX = rightEndX + 10;
+            const rightCpY = ovalCy;
+
+            // Exact progressive De Casteljau subdivision from t = 0 to t = leadP
+            const lQ0x = leftStartX + (leftCpX - leftStartX) * leadP;
+            const lQ0y = ovalCy + (leftCpY - ovalCy) * leadP;
+            const lQ1x = leftCpX + (leftEndX - leftCpX) * leadP;
+            const lQ1y = leftCpY + (leftEndY - leftCpY) * leadP;
+            const lBx = lQ0x + (lQ1x - lQ0x) * leadP;
+            const lBy = lQ0y + (lQ1y - lQ0y) * leadP;
+
+            const rQ0x = rightStartX + (rightCpX - rightStartX) * leadP;
+            const rQ0y = ovalCy + (rightCpY - ovalCy) * leadP;
+            const rQ1x = rightCpX + (rightEndX - rightCpX) * leadP;
+            const rQ1y = rightCpY + (rightEndY - rightCpY) * leadP;
+            const rBx = rQ0x + (rQ1x - rQ0x) * leadP;
+            const rBy = rQ0y + (rQ1y - rQ0y) * leadP;
 
             ctx.save();
             ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
             ctx.strokeStyle = '#FFFFFF';
-            ctx.lineWidth = 4.5;
-            ctx.shadowColor = 'rgba(6, 18, 52, 0.42)';
-            ctx.shadowBlur = 6;
+            ctx.lineWidth = 5.8;
+            ctx.shadowColor = 'rgba(6, 18, 52, 0.36)';
+            ctx.shadowBlur = 5;
             ctx.shadowOffsetY = 1.5;
 
             ctx.beginPath();
             ctx.moveTo(leftStartX, ovalCy);
-            ctx.lineTo(leftCurX, leftCurY);
+            ctx.quadraticCurveTo(lQ0x, lQ0y, lBx, lBy);
             ctx.stroke();
 
             ctx.beginPath();
             ctx.moveTo(rightStartX, ovalCy);
-            ctx.lineTo(rightCurX, rightCurY);
+            ctx.quadraticCurveTo(rQ0x, rQ0y, rBx, rBy);
             ctx.stroke();
 
             if (dotEndP > 0.004) {
-              const dotR = 7.5 * Math.max(0.01, easeOutBack(dotEndP));
+              const dotR = 8.5 * Math.max(0.01, easeOutBack(dotEndP));
               ctx.fillStyle = '#FFFFFF';
               ctx.beginPath();
               ctx.arc(leftEndX, leftEndY, dotR, 0, Math.PI * 2);
