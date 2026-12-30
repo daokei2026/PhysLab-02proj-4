@@ -237,7 +237,7 @@ const EXT_P11_SWITCH_CLOSE_START = 76.75; // 92.95s: knife switch closes
 const EXT_P11_SWITCH_CLOSE_END = 77.2; // 93.40s: current begins flowing, bulb dimly glows
 const EXT_P11_SLIDE_MID_START = 77.4; // 93.60s: slider P moves up to middle -> brighter bulb, needle mid
 const EXT_P11_SLIDE_MID_END = 78.55; // 94.75s
-const P11_LABEL_FONT_SIZE = 76; // enlarged +2 sizes from 62px (shared across circuit I, tray I/R0, and U = I · R0)
+const P11_LABEL_FONT_SIZE = 69; // shrunk -1 size from 76px (shared across 1:33s+ letters: IL, R0, I0, and U = I0 · R0)
 const EXT_P11_I_IN_START = 78.65; // 94.85s: "IL" label pops above circuit ammeter
 const EXT_P11_I_IN_END = 79.2; // 95.40s
 // Phase 11c (104.00s -> 114.50s): tool tray emphasis (1:44) -> R0 pops in (1:47) -> I0 pops in (1:48) -> merge into I0·R0 at midpoint -> U= appears
@@ -4574,8 +4574,8 @@ function drawPart2FrameInternal(
 
         const leftMainWireX = p11dDiagLeft + 2.5 * p11dSf;
         const rightMainWireX = p11dDiagLeft + 388.5 * p11dSf;
-        const ovalRx = Math.min(totalFormulaW / 2 + 52, (rightMainWireX - leftMainWireX) / 2 - 42);
-        const ovalRy = fs * 0.78;
+        const ovalRx = Math.min(totalFormulaW / 2 + 56, (rightMainWireX - leftMainWireX) / 2 - 28);
+        const ovalRy = fs * 0.74; // matches reference textH / ovalH ≈ 0.49
         const ovalYOffset = fs * 0.06;
 
         // Phase 11f (2:10s): lower target cleanly beneath bulb + lower ammeter branch
@@ -4622,38 +4622,99 @@ function drawPart2FrameInternal(
         const formulaCx = restFormulaCx + formulaDx;
         const ovalCy = formulaCy + ovalYOffset;
 
-        // Phase 11e & 11f: white lead lines + terminal dots + borderless yellow oval backdrop
+        // Phase 11e & 11f: curved white lead lines + terminal dots + reference-matched yellow oval backdrop
         if (ovalP > 0.004) {
           const ovalScale = 0.86 + 0.14 * easeOutBack(ovalP);
           const curRx = ovalRx * ovalScale;
           const curRy = ovalRy * ovalScale;
 
           if (leadP > 0.004) {
-            const leftStartX = formulaCx - curRx + 2;
-            const rightStartX = formulaCx + curRx - 2;
-            const leftDotSrcY = 367.5 + (506.0 - 367.5) * dropP;
-            const rightDotSrcY = 367.5 + (545.0 - 367.5) * dropP;
-            const leftEndX = leftMainWireX;
+            // Move both oval attachment points 3mm (42px) inward along the lower half edge of the ellipse
+            let arcLen = 0;
+            let anchorTheta = 0;
+            const thetaStep = 0.01;
+            const targetArcPx = 42;
+            while (arcLen < targetArcPx && anchorTheta < Math.PI * 0.48) {
+              const ddx = -curRx * Math.sin(anchorTheta) * thetaStep;
+              const ddy = curRy * Math.cos(anchorTheta) * thetaStep;
+              arcLen += Math.hypot(ddx, ddy);
+              anchorTheta += thetaStep;
+            }
+            const anchorDx = curRx * Math.cos(anchorTheta);
+            const anchorDy = curRy * Math.sin(anchorTheta);
+            const leftStartX = formulaCx - anchorDx;
+            const leftStartY = ovalCy + anchorDy;
+            const rightStartX = formulaCx + anchorDx;
+            const rightStartY = ovalCy + anchorDy;
+
+            // Both start (2:07s) and end (2:10s) wire junctions shifted 3mm (42px canvas) inward along horizontal branch wires,
+            // gliding along the exact circuit wire polylines during the downward drop
+            const inwardSrc = 42 / p11dSf;
+            const sampleWirePath = (
+              pts: ReadonlyArray<readonly [number, number]>,
+              t: number,
+            ): readonly [number, number] => {
+              let total = 0;
+              const lens: number[] = [];
+              for (let i = 0; i < pts.length - 1; i++) {
+                const l = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
+                lens.push(l);
+                total += l;
+              }
+              let rem = clamp01(t) * total;
+              for (let i = 0; i < lens.length; i++) {
+                if (rem <= lens[i] || i === lens.length - 1) {
+                  const f = lens[i] > 1e-6 ? rem / lens[i] : 0;
+                  return [
+                    pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f,
+                    pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f,
+                  ];
+                }
+                rem -= lens[i];
+              }
+              return pts[pts.length - 1];
+            };
+
+            const [leftDotSrcX, leftDotSrcY] = sampleWirePath(
+              [
+                [2.5 + inwardSrc, 367.5],
+                [2.5, 367.5],
+                [2.5, 515.5],
+                [2.5 + inwardSrc, 515.5],
+              ],
+              dropP,
+            );
+            const [rightDotSrcX, rightDotSrcY] = sampleWirePath(
+              [
+                [388.5 - inwardSrc, 367.5],
+                [388.5, 367.5],
+                [388.5, 553.5],
+                [388.5 - inwardSrc, 553.5],
+              ],
+              dropP,
+            );
+            const leftEndX = p11dDiagLeft + leftDotSrcX * p11dSf;
             const leftEndY = p11dDiagTop + leftDotSrcY * p11dSf;
-            const rightEndX = rightMainWireX;
+            const rightEndX = p11dDiagLeft + rightDotSrcX * p11dSf;
             const rightEndY = p11dDiagTop + rightDotSrcY * p11dSf;
 
-            // Graceful outward-bowing quadratic Bezier curves leaving horizontally from oval ends into the junction dots
-            const leftCpX = leftEndX - 10;
-            const leftCpY = ovalCy;
-            const rightCpX = rightEndX + 10;
-            const rightCpY = ovalCy;
+            // Graceful outward-bowing quadratic Bezier curves clearing the oval and circuit components
+            const cpOutX = 10 + 14 * dropP;
+            const leftCpX = leftEndX - cpOutX;
+            const leftCpY = leftStartY + (leftEndY - leftStartY) * 0.14 * (1 - dropP) + 6 * dropP;
+            const rightCpX = rightEndX + cpOutX;
+            const rightCpY = rightStartY + (rightEndY - rightStartY) * 0.14 * (1 - dropP) + 6 * dropP;
 
             // Exact progressive De Casteljau subdivision from t = 0 to t = leadP
             const lQ0x = leftStartX + (leftCpX - leftStartX) * leadP;
-            const lQ0y = ovalCy + (leftCpY - ovalCy) * leadP;
+            const lQ0y = leftStartY + (leftCpY - leftStartY) * leadP;
             const lQ1x = leftCpX + (leftEndX - leftCpX) * leadP;
             const lQ1y = leftCpY + (leftEndY - leftCpY) * leadP;
             const lBx = lQ0x + (lQ1x - lQ0x) * leadP;
             const lBy = lQ0y + (lQ1y - lQ0y) * leadP;
 
             const rQ0x = rightStartX + (rightCpX - rightStartX) * leadP;
-            const rQ0y = ovalCy + (rightCpY - ovalCy) * leadP;
+            const rQ0y = rightStartY + (rightCpY - rightStartY) * leadP;
             const rQ1x = rightCpX + (rightEndX - rightCpX) * leadP;
             const rQ1y = rightCpY + (rightEndY - rightCpY) * leadP;
             const rBx = rQ0x + (rQ1x - rQ0x) * leadP;
@@ -4669,12 +4730,12 @@ function drawPart2FrameInternal(
             ctx.shadowOffsetY = 1.5;
 
             ctx.beginPath();
-            ctx.moveTo(leftStartX, ovalCy);
+            ctx.moveTo(leftStartX, leftStartY);
             ctx.quadraticCurveTo(lQ0x, lQ0y, lBx, lBy);
             ctx.stroke();
 
             ctx.beginPath();
-            ctx.moveTo(rightStartX, ovalCy);
+            ctx.moveTo(rightStartX, rightStartY);
             ctx.quadraticCurveTo(rQ0x, rQ0y, rBx, rBy);
             ctx.stroke();
 
@@ -4692,13 +4753,13 @@ function drawPart2FrameInternal(
             ctx.restore();
           }
 
-          // Borderless yellow oval text box
+          // Borderless golden-yellow oval text box matching reference image (#FFD800 with soft blueprint shadow)
           ctx.save();
           ctx.globalAlpha = ovalP;
-          ctx.shadowColor = 'rgba(6, 18, 52, 0.34)';
-          ctx.shadowBlur = 14;
+          ctx.shadowColor = 'rgba(4, 24, 64, 0.52)';
+          ctx.shadowBlur = 10;
           ctx.shadowOffsetY = 4;
-          ctx.fillStyle = '#FFE033';
+          ctx.fillStyle = '#FFD800';
           ctx.beginPath();
           ctx.ellipse(formulaCx, ovalCy, curRx, curRy, 0, 0, Math.PI * 2);
           ctx.fill();
@@ -4732,7 +4793,7 @@ function drawPart2FrameInternal(
         const savedShadowAlpha = activeFormulaShadowAlpha;
         if (ovalP > 0.004) {
           const baseRgb = part2Config.letterColorMode === 'white' ? [255, 255, 255] : [255, 212, 0];
-          const redRgb = [216, 20, 20];
+          const redRgb = [215, 28, 1]; // matches reference #D71C01 red text on #FFD800 oval
           const cr = Math.round(baseRgb[0] + (redRgb[0] - baseRgb[0]) * ovalP);
           const cg = Math.round(baseRgb[1] + (redRgb[1] - baseRgb[1]) * ovalP);
           const cb = Math.round(baseRgb[2] + (redRgb[2] - baseRgb[2]) * ovalP);
