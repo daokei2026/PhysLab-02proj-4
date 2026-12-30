@@ -60,6 +60,8 @@ export const PART2_POINTER_HAND_URL = '/assets/aistudio/image_204e9668.png';
 export const PART2_SWITCH_URL = '/assets/aistudio/__-____adfcb5ea.png';
 export const PART2_DING_URL = '/assets/aistudio/ding-chime.wav?v=2';
 export const PART2_DING_START_SEC = 71.2;
+export const PART2_DING2_URL = '/assets/aistudio/ding-chime-soft.wav?v=1';
+export const PART2_DING2_START_SEC = 132.75; // soft warm "叮" right as subscript "e" appears on U inside capsule
 
 // Transition timeline anchor ratios (multiplied by part2Config.transitionDurationSec)
 export const PART2_DEFAULT_TRANSITION_SEC = 2.5;
@@ -102,7 +104,7 @@ export interface Part2Config {
 }
 
 export const DEFAULT_PART2_CONFIG: Part2Config = {
-  durationSec: 139.0,
+  durationSec: 141.5,
   transitionDurationSec: PART2_DEFAULT_TRANSITION_SEC,
   centerHoldDurationSec: PART2_DEFAULT_CENTER_HOLD_SEC,
   diagramScale: 0.63,
@@ -278,20 +280,28 @@ const EXT_P11E_LEAD_START = 111.15; // white lead lines extend from capsule left
 const EXT_P11E_LEAD_END = 111.85;
 const EXT_P11E_DOT_START = 111.75; // white junction dots pop in at endpoints
 const EXT_P11E_DOT_END = 112.05;
-// Phase 11f (130.00s / 2:10): capsule + lead lines move below bulb branch while dots slide down both side wires to bulb left & ammeter right
+// Phase 11f (130.00s / 2:10): capsule stays stationary; only the wire junction endpoints slide down both side wires to bulb left & ammeter right
 const EXT_P11F_DROP_START = 113.8; // 130.00s (2:10)
 const EXT_P11F_DROP_END = 114.95; // 131.15s
-// Phase 12 (131.80s -> 139.00s): white Pe=Ue·I (+3 sizes) at bottom center -> I0·R0 replaces Ue (capsule vanishes) -> IL replaces I -> scale emphasis pulse (no box)
+// Phase 11g (131.50s -> 133.25s): rheostat P slides up 2mm (28px canvas), bulb brightens strongly, needles deflect to 2/3 full scale, then U shifts left & subscript "e" pops in with soft "叮"
+const EXT_P11G_SLIDE_UP_START = 115.3; // 131.50s
+const EXT_P11G_SLIDE_UP_END = 116.5; // 132.70s
+const EXT_P11G_UE_IN_START = 116.55; // 132.75s (synced with PART2_DING2_START_SEC = 16.2 + 116.55 = 132.75)
+const EXT_P11G_UE_IN_END = 117.05; // 133.25s
+// Phase 12 (134.10s -> 141.50s): white Pe=Ue·I (+3 sizes) at bottom center -> I0·R0 replaces Ue (capsule vanishes) -> IL replaces I -> scale emphasis pulse (no box)
 const P12_FORMULA_FONT_SIZE = 94; // +3 sizes larger than P11_LABEL_FONT_SIZE (69px)
-const EXT_P12_FORMULA_IN_START = 115.6; // 131.80s: Pe = Ue · I appears in bottom center blank area
-const EXT_P12_FORMULA_IN_END = 116.25; // 132.45s
-const EXT_P12_SUB_UE_START = 117.0; // 133.20s: I0 · R0 flies down to replace Ue; capsule, U= & lead lines vanish
-const EXT_P12_CAPSULE_OUT_END = 117.45; // 133.65s: capsule box & lead lines completely gone
-const EXT_P12_SUB_UE_END = 118.15; // 134.35s: I0 · R0 settled in place of Ue
-const EXT_P12_SUB_I_START = 118.75; // 134.95s: IL flies from circuit down to replace I
-const EXT_P12_SUB_I_END = 119.85; // 136.05s: IL settled in place of I -> Pe = I0 · R0 · IL
-const EXT_P12_EMPHASIS_START = 120.3; // 136.50s: whole bottom formula zoom-in/zoom-out emphasis (no rounded box)
-const EXT_P12_EMPHASIS_DUR = 0.85; // 137.35s
+const EXT_P12_FORMULA_IN_START = 117.9; // 134.10s: Pe = Ue · I appears in bottom center blank area
+const EXT_P12_FORMULA_IN_END = 118.55; // 134.75s
+const EXT_P12_SUB_UE_START = 119.3; // 135.50s: I0 · R0 flies down to replace Ue; capsule, Ue= & lead lines vanish
+const EXT_P12_CAPSULE_OUT_END = 119.75; // 135.95s: capsule box & lead lines completely gone
+const EXT_P12_SUB_UE_END = 120.45; // 136.65s: I0 · R0 settled in place of Ue
+const EXT_P12_SUB_I_START = 121.05; // 137.25s: IL flies from circuit down to replace I
+const EXT_P12_SUB_I_END = 122.15; // 138.35s: IL settled in place of I -> Pe = I0 · R0 · IL
+const EXT_P12_EMPHASIS_START = 122.6; // 138.80s: whole bottom formula zoom-in/zoom-out emphasis (no rounded box)
+const EXT_P12_EMPHASIS_DUR = 0.85; // 139.65s
+const NEW_PAR_RHEO_ORIG_Y = 226.0;
+const NEW_PAR_RHEO_UP_Y = 206.9; // moved upward by 2mm (28px / 1.4664 ≈ 19.1 source px)
+const NEW_PAR_RHEO_RECT = { x: 375, y: 207, w: 53, h: 38 };
 const NEW_PAR_AMM_CIRCUIT_W = 464;
 const NEW_PAR_AMM_CIRCUIT_H = 588;
 const NEW_PAR_TOP_AMM_SRC = { x: 204, y: 290, w: 116, h: 108 };
@@ -384,7 +394,9 @@ export function getPart2Cues(config: Part2Config): Part2Cue[] {
       { time: r(ext0 + EXT_P11D_MORPH_END + 0.1), label: `${(ext0 + EXT_P11D_START).toFixed(1)}s 并联支路飞入` },
       { time: r(ext0 + EXT_P11D_FORMULA_MOVE_END + 0.1), label: `${(ext0 + EXT_P11D_FORMULA_MOVE_START).toFixed(1)}s 公式移至上方` },
       { time: r(ext0 + EXT_P11E_DOT_END + 0.1), label: `${(ext0 + EXT_P11E_OVAL_START).toFixed(1)}s 胶囊框与引线` },
-      { time: r(ext0 + EXT_P11F_DROP_END + 0.1), label: `${(ext0 + EXT_P11F_DROP_START).toFixed(1)}s 移至灯泡下方` },
+      { time: r(ext0 + EXT_P11F_DROP_END + 0.1), label: `${(ext0 + EXT_P11F_DROP_START).toFixed(1)}s 引线端点下移` },
+      { time: r(ext0 + EXT_P11G_SLIDE_UP_END + 0.05), label: `${(ext0 + EXT_P11G_SLIDE_UP_START).toFixed(1)}s 滑片上移/2/3偏转` },
+      { time: r(ext0 + EXT_P11G_UE_IN_START + 0.1), label: `${(ext0 + EXT_P11G_UE_IN_START).toFixed(1)}s Ue确认叮` },
       { time: r(ext0 + EXT_P12_FORMULA_IN_END + 0.1), label: `${(ext0 + EXT_P12_FORMULA_IN_START).toFixed(1)}s Pe=Ue·I出现` },
       { time: r(ext0 + EXT_P12_SUB_UE_END + 0.1), label: `${(ext0 + EXT_P12_SUB_UE_START).toFixed(1)}s I0·R0替换Ue` },
       { time: r(ext0 + EXT_P12_SUB_I_END + 0.1), label: `${(ext0 + EXT_P12_SUB_I_START).toFixed(1)}s IL替换I` },
@@ -436,7 +448,9 @@ export function getPart2Cues(config: Part2Config): Part2Cue[] {
     { time: r(ext0 + EXT_P11D_MORPH_END + 0.1), label: `${(ext0 + EXT_P11D_START).toFixed(1)}s 并联支路飞入` },
     { time: r(ext0 + EXT_P11D_FORMULA_MOVE_END + 0.1), label: `${(ext0 + EXT_P11D_FORMULA_MOVE_START).toFixed(1)}s 公式移至上方` },
     { time: r(ext0 + EXT_P11E_DOT_END + 0.1), label: `${(ext0 + EXT_P11E_OVAL_START).toFixed(1)}s 胶囊框与引线` },
-    { time: r(ext0 + EXT_P11F_DROP_END + 0.1), label: `${(ext0 + EXT_P11F_DROP_START).toFixed(1)}s 移至灯泡下方` },
+    { time: r(ext0 + EXT_P11F_DROP_END + 0.1), label: `${(ext0 + EXT_P11F_DROP_START).toFixed(1)}s 引线端点下移` },
+    { time: r(ext0 + EXT_P11G_SLIDE_UP_END + 0.05), label: `${(ext0 + EXT_P11G_SLIDE_UP_START).toFixed(1)}s 滑片上移/2/3偏转` },
+    { time: r(ext0 + EXT_P11G_UE_IN_START + 0.1), label: `${(ext0 + EXT_P11G_UE_IN_START).toFixed(1)}s Ue确认叮` },
     { time: r(ext0 + EXT_P12_FORMULA_IN_END + 0.1), label: `${(ext0 + EXT_P12_FORMULA_IN_START).toFixed(1)}s Pe=Ue·I出现` },
     { time: r(ext0 + EXT_P12_SUB_UE_END + 0.1), label: `${(ext0 + EXT_P12_SUB_UE_START).toFixed(1)}s I0·R0替换Ue` },
     { time: r(ext0 + EXT_P12_SUB_I_END + 0.1), label: `${(ext0 + EXT_P12_SUB_I_START).toFixed(1)}s IL替换I` },
@@ -861,6 +875,7 @@ function drawAmmeterCircuitDiagram(
 interface NewParAmmLiveCache {
   img: HTMLImageElement;
   cleanBase: HTMLCanvasElement;
+  rheostatSlider: HTMLCanvasElement;
 }
 
 let newParAmmLiveCache: NewParAmmLiveCache | null = null;
@@ -904,6 +919,46 @@ function getNewParAmmLiveCache(diagram: HTMLImageElement): NewParAmmLiveCache {
   if (newParAmmLiveCache && newParAmmLiveCache.img === diagram) {
     return newParAmmLiveCache;
   }
+
+  // 1. Extract crisp vertical rheostat P slider sprite (head + horizontal contact arm + rivet)
+  const sliderCanvas = document.createElement('canvas');
+  sliderCanvas.width = NEW_PAR_RHEO_RECT.w;
+  sliderCanvas.height = NEW_PAR_RHEO_RECT.h;
+  const sctx = sliderCanvas.getContext('2d', { willReadFrequently: true });
+  if (sctx) {
+    sctx.drawImage(
+      diagram,
+      NEW_PAR_RHEO_RECT.x,
+      NEW_PAR_RHEO_RECT.y,
+      NEW_PAR_RHEO_RECT.w,
+      NEW_PAR_RHEO_RECT.h,
+      0,
+      0,
+      NEW_PAR_RHEO_RECT.w,
+      NEW_PAR_RHEO_RECT.h,
+    );
+    const sImg = sctx.getImageData(0, 0, NEW_PAR_RHEO_RECT.w, NEW_PAR_RHEO_RECT.h);
+    const sd = sImg.data;
+    for (let y = 0; y < NEW_PAR_RHEO_RECT.h; y++) {
+      const sy = NEW_PAR_RHEO_RECT.y + y;
+      for (let x = 0; x < NEW_PAR_RHEO_RECT.w; x++) {
+        const sx = NEW_PAR_RHEO_RECT.x + x;
+        const i = (y * NEW_PAR_RHEO_RECT.w + x) * 4;
+        if (sd[i + 3] < 20) continue;
+        const inHead = sy >= 209 && sy <= 243 && sx >= 376 && sx <= 400;
+        const inArm = sy >= 219 && sy <= 232 && sx >= 400 && sx <= 426;
+        const r = sd[i];
+        const g = sd[i + 1];
+        const b = sd[i + 2];
+        const isCopper = sx >= 401 && r > g + 15 && r > b + 25;
+        if ((!inHead && !inArm) || isCopper) {
+          sd[i + 3] = 0;
+        }
+      }
+    }
+    sctx.putImageData(sImg, 0, 0);
+  }
+
   const baseCanvas = document.createElement('canvas');
   baseCanvas.width = NEW_PAR_AMM_CIRCUIT_W;
   baseCanvas.height = NEW_PAR_AMM_CIRCUIT_H;
@@ -914,13 +969,16 @@ function getNewParAmmLiveCache(diagram: HTMLImageElement): NewParAmmLiveCache {
     bctx.clearRect(284, 52, 72, 39);
     bctx.clearRect(286, 89, 18, 4);
     bctx.clearRect(291, 90, 15, 7);
+    // Patch out original P slider (y=208..244) using clean uniform silver-rod + copper-coil rows (y=170..206)
+    bctx.clearRect(375, 208, 53, 37);
+    bctx.drawImage(diagram, 375, 170, 53, 37, 375, 208, 53, 37);
     // Erase both static zero-pointing ammeter needles while protecting tiny '0' digits
     const imgData = bctx.getImageData(0, 0, NEW_PAR_AMM_CIRCUIT_W, NEW_PAR_AMM_CIRCUIT_H);
     eraseZeroNeedleAt(imgData.data, NEW_PAR_AMM_CIRCUIT_W, 225.5, 325.5, 246.0, 351.5, 327, 333);
     eraseZeroNeedleAt(imgData.data, NEW_PAR_AMM_CIRCUIT_W, 225.5, 512.5, 246.0, 538.5, 514, 520);
     bctx.putImageData(imgData, 0, 0);
   }
-  newParAmmLiveCache = { img: diagram, cleanBase: baseCanvas };
+  newParAmmLiveCache = { img: diagram, cleanBase: baseCanvas, rheostatSlider: sliderCanvas };
   return newParAmmLiveCache;
 }
 
@@ -932,6 +990,7 @@ function drawNewParAmmCurrentFlow(
   scaleFactor: number,
   flowPhase: number,
   brightness: number,
+  parSliderY: number,
 ): void {
   const segments: ReadonlyArray<ReadonlyArray<RoundedWirePt>> = [
     // PS (+) -> closed switch -> vertical rheostat top-right terminal
@@ -941,15 +1000,15 @@ function drawNewParAmmCurrentFlow(
       { x: 268.5, y: 137.0, r: 10 },
       { x: 268.5, y: 104.5, r: 3 },
       { x: 355.0, y: 104.5, r: 2 },
-      { x: 447.5, y: 104.5, r: 10 },
-      { x: 447.5, y: 209.0 },
+      { x: 447.0, y: 104.5, r: 10 },
+      { x: 447.0, y: 160.0 },
     ],
-    // Rheostat top-right -> copper coil -> P slider (y=225.5) -> bottom-left -> split junction (388.5, 367.5)
+    // Rheostat top-right -> copper coil -> P slider -> bottom-left -> split junction (388.5, 367.5)
     [
-      { x: 447.5, y: 209.0 },
-      { x: 420.0, y: 209.0, r: 4 },
-      { x: 420.0, y: 225.5, r: 3 },
-      { x: 388.5, y: 225.5, r: 3 },
+      { x: 447.0, y: 160.0 },
+      { x: 420.0, y: 160.0, r: 4 },
+      { x: 420.0, y: parSliderY, r: 3 },
+      { x: 388.5, y: parSliderY, r: 3 },
       { x: 388.5, y: 367.5 },
     ],
     // Upper parallel branch: junction -> upper ammeter middle 0.6 post
@@ -1035,6 +1094,7 @@ function drawLiveParallelAmmCircuitDiagram(
   flowActive: boolean,
   flowBrightness: number,
   timeSec: number,
+  parSliderY: number,
 ): void {
   if (!isImageReady(diagram) || alpha <= 0.004 || !(drawW > 0)) return;
   const cache = getNewParAmmLiveCache(diagram);
@@ -1051,19 +1111,27 @@ function drawLiveParallelAmmCircuitDiagram(
       ctx.drawImage(cache.cleanBase, diagLeft, diagTop, drawW, drawH);
       ctx.restore();
     }
-    // 1. Exact pure base image (only open switch blade & 2 static zero needles erased)
+    // 1. Exact pure base image (open switch blade, static P slider & 2 static zero needles erased)
     ctx.drawImage(cache.cleanBase, diagLeft, diagTop, drawW, drawH);
 
     // 2. Animated light-green dashed current flow along main + both parallel branches
     if (flowActive && flowBrightness > 0.01) {
-      drawNewParAmmCurrentFlow(ctx, diagLeft, diagTop, sf, flowPhase, flowBrightness);
+      drawNewParAmmCurrentFlow(ctx, diagLeft, diagTop, sf, flowPhase, flowBrightness, parSliderY);
     }
 
-    // 3. Dynamic switch blade
+    // 3. Dynamic switch blade & sliding vertical rheostat P slider
     ctx.save();
     ctx.translate(diagLeft, diagTop);
     ctx.scale(sf, sf);
     drawSwitchBlade(ctx, switchAngleRad, NEW_AMM_SW_PIVOT);
+    const psy = parSliderY - NEW_PAR_RHEO_ORIG_Y + NEW_PAR_RHEO_RECT.y;
+    ctx.drawImage(
+      cache.rheostatSlider,
+      NEW_PAR_RHEO_RECT.x,
+      psy,
+      NEW_PAR_RHEO_RECT.w,
+      NEW_PAR_RHEO_RECT.h,
+    );
     ctx.restore();
 
     // 4. Dynamic glowing bulb
@@ -1123,6 +1191,7 @@ function drawParallelAmmTransitionDiagram(
   parFlowPhase: number,
   parFlowActive: boolean,
   parFlowBrightness: number,
+  parSliderY: number,
 ): void {
   if (!isImageReady(oldDiagram) || alpha <= 0.004 || !(drawW > 0)) return;
   const oldDrawH = drawW * (NEW_AMM_CIRCUIT_H / NEW_AMM_CIRCUIT_W);
@@ -1147,6 +1216,7 @@ function drawParallelAmmTransitionDiagram(
       parFlowActive,
       parFlowBrightness,
       timeSec,
+      parSliderY,
     );
     return;
   }
@@ -1272,6 +1342,7 @@ function drawParallelAmmTransitionDiagram(
         parFlowActive,
         parFlowBrightness,
         timeSec,
+        parSliderY,
       );
     }
   } finally {
@@ -4194,18 +4265,35 @@ function drawPart2FrameInternal(
             : 0;
         const parSwitchAngleRad = ((-35.7 * Math.PI) / 180) * (1 - p11dRecloseP);
         const parFlowActive = ext >= EXT_P11D_RECLOSE_END;
-        const parFlowPhase = parFlowActive ? (ext - EXT_P11D_RECLOSE_END) * 145 : 0;
-        const parFlowBrightness = parFlowActive
-          ? easeOutCubic(clamp01((ext - EXT_P11D_RECLOSE_END) / 0.22))
+        const p11gSlideP =
+          ext >= EXT_P11G_SLIDE_UP_START
+            ? easeInOutCubic(
+                clamp01(
+                  (ext - EXT_P11G_SLIDE_UP_START) /
+                    (EXT_P11G_SLIDE_UP_END - EXT_P11G_SLIDE_UP_START),
+                ),
+              )
+            : 0;
+        const parSliderY = NEW_PAR_RHEO_ORIG_Y + (NEW_PAR_RHEO_UP_Y - NEW_PAR_RHEO_ORIG_Y) * p11gSlideP;
+        const parFlowPhase = parFlowActive
+          ? (ext - EXT_P11D_RECLOSE_END) * 145 +
+            Math.max(0, ext - EXT_P11G_SLIDE_UP_START) * 55 * p11gSlideP
           : 0;
-        const parBulbIntensity = parFlowActive
+        const parFlowBrightness = parFlowActive
+          ? Math.min(1, easeOutCubic(clamp01((ext - EXT_P11D_RECLOSE_END) / 0.22)) * (0.85 + 0.15 * p11gSlideP))
+          : 0;
+        // Bulb starts at half brightness (0.5) after switch closes, then rises strongly to full (1.0) as slider P moves up 2mm
+        const parBulbBase = parFlowActive
           ? 0.5 * easeOutCubic(clamp01((ext - EXT_P11D_RECLOSE_END) / 0.3))
           : 0;
-        const parDeflectP = parFlowActive
+        const parBulbIntensity = Math.min(1, parBulbBase + 0.5 * p11gSlideP);
+        // Needles deflect to middle (progress = 1.0 -> -90°), then rightward to 2/3 of total dial scale (progress = 4/3 -> -77.97°)
+        const parDeflectBase = parFlowActive
           ? easeOutCubic(
               clamp01((ext - EXT_P11D_RECLOSE_END) / (EXT_P11D_DEFLECT_END - EXT_P11D_RECLOSE_END)),
             )
           : 0;
+        const parDeflectP = parDeflectBase + (1 / 3) * p11gSlideP;
 
         const drawH = targetDrawW * (NEW_AMM_CIRCUIT_H / NEW_AMM_CIRCUIT_W);
         const sf = targetDrawW / NEW_AMM_CIRCUIT_W;
@@ -4251,6 +4339,7 @@ function drawPart2FrameInternal(
             parFlowPhase,
             parFlowActive,
             parFlowBrightness,
+            parSliderY,
           );
         }
 
@@ -4567,6 +4656,7 @@ function drawPart2FrameInternal(
         ctx.save();
         ctx.font = `700 ${fs}px ${COMIC_FONT_FAMILY}`;
         const uW = ctx.measureText('U').width;
+        const ueW = measureSubscriptWidth(ctx, 'U', fs);
         const eqW = ctx.measureText('=').width;
         const dotW = ctx.measureText('·').width;
         const i0W = measureBaseSubWidth(ctx, 'I', '0', fs);
@@ -4585,6 +4675,14 @@ function drawPart2FrameInternal(
         const gapEqI = 18;
         const gapDot = 14;
         const totalFormulaW = uW + gapUEq + eqW + gapEqI + i0W + gapDot + dotW + gapDot + r0W;
+        const ueExtraW = Math.max(0, ueW - uW);
+        // Phase 11g Step 2: U shifts left smoothly as subscript "e" pops in beside it inside the stationary capsule
+        const ueInRaw =
+          ext >= EXT_P11G_UE_IN_START
+            ? clamp01((ext - EXT_P11G_UE_IN_START) / (EXT_P11G_UE_IN_END - EXT_P11G_UE_IN_START))
+            : 0;
+        const ueShiftP = easeOutCubic(ueInRaw);
+        const totalCapsuleFormulaW = totalFormulaW + ueExtraW * ueShiftP;
 
         // (1) I0 starts 2mm (-28px) higher above its ammeter row; (2) U = I0 · R0 aligns level with I0
         const rightEdgeX = TRAY.left - 8;
@@ -4603,15 +4701,12 @@ function drawPart2FrameInternal(
 
         const leftMainWireX = p11dDiagLeft + 2.5 * p11dSf;
         const rightMainWireX = p11dDiagLeft + 388.5 * p11dSf;
-        const capsuleRx = Math.min(totalFormulaW / 2 + 48, (rightMainWireX - leftMainWireX) / 2 - 34);
+        const capsuleRx = Math.min(
+          totalCapsuleFormulaW / 2 + 48,
+          (rightMainWireX - leftMainWireX) / 2 - 26,
+        );
         const capsuleRy = fs * 0.68; // balanced capsule (stadium/pill) height around 69px text
         const capsuleYOffset = fs * 0.06;
-
-        // Phase 11f (2:10s): lower target cleanly beneath bulb + lower ammeter branch
-        const lowerBranchBotY =
-          p11dDiagTop + (NEW_PAR_BOT_AMM_SRC.y + NEW_PAR_BOT_AMM_SRC.h) * p11dSf;
-        const lowerCapsuleCy = lowerBranchBotY + 34 + capsuleRy;
-        const lowerFormulaCy = lowerCapsuleCy - capsuleYOffset;
 
         const formulaMoveP =
           ext >= EXT_P11D_FORMULA_MOVE_START
@@ -4644,7 +4739,7 @@ function drawPart2FrameInternal(
                 clamp01((ext - EXT_P11F_DROP_START) / (EXT_P11F_DROP_END - EXT_P11F_DROP_START)),
               )
             : 0;
-        // Phase 12 Step 2: yellow capsule, U=, and white lead lines fade out cleanly as I0 · R0 flies down to replace Ue
+        // Phase 12 Step 2: yellow capsule, Ue=, and white lead lines fade out cleanly as I0 · R0 flies down to replace Ue
         const capsuleFadeOut =
           ext >= EXT_P12_SUB_UE_START
             ? 1 -
@@ -4656,12 +4751,13 @@ function drawPart2FrameInternal(
             : 1;
 
         const formulaDx = (targetFormulaCx - restFormulaCx) * formulaMoveP;
-        const upperOrRestCy = restFormulaCy + (targetFormulaCy - restFormulaCy) * formulaMoveP;
-        const formulaCy = upperOrRestCy + (lowerFormulaCy - upperOrRestCy) * dropP;
+        // Capsule remains stationary at its upper position while only the wire-junction dots slide down the side wires
+        const formulaCy = restFormulaCy + (targetFormulaCy - restFormulaCy) * formulaMoveP;
+        const capsuleTextCy = formulaCy + 7 * ovalP; // text shifted 0.5mm (7px) downward relative to capsule border
         const formulaCx = restFormulaCx + formulaDx;
         const capsuleCy = formulaCy + capsuleYOffset;
 
-        // Phase 11e & 11f: curved white lead lines from capsule end midpoints + terminal dots + golden-yellow capsule backdrop
+        // Phase 11e & 11f: curved white lead lines from capsule end midpoints + moving terminal dots + golden-yellow capsule backdrop
         if (ovalP > 0.004 && capsuleFadeOut > 0.004) {
           const capsuleScale = (0.86 + 0.14 * easeOutBack(ovalP)) * (0.9 + 0.1 * capsuleFadeOut);
           const curRx = capsuleRx * capsuleScale;
@@ -4675,7 +4771,7 @@ function drawPart2FrameInternal(
             const rightStartY = capsuleCy;
 
             // Both start (2:07s) and end (2:10s) wire junctions shifted 3mm (42px canvas) inward along horizontal branch wires,
-            // gliding along the exact circuit wire polylines during the downward drop
+            // gliding along the exact circuit wire polylines during dropP
             const inwardSrc = 42 / p11dSf;
             const sampleWirePath = (
               pts: ReadonlyArray<readonly [number, number]>,
@@ -4725,12 +4821,11 @@ function drawPart2FrameInternal(
             const rightEndX = p11dDiagLeft + rightDotSrcX * p11dSf;
             const rightEndY = p11dDiagTop + rightDotSrcY * p11dSf;
 
-            // Graceful outward-bowing quadratic Bezier curves departing cleanly from left/right capsule midpoints
-            const cpOutX = 18;
-            const leftCpX = leftEndX - cpOutX;
-            const leftCpY = leftStartY + (leftEndY - leftStartY) * 0.14;
-            const rightCpX = rightEndX + cpOutX;
-            const rightCpY = rightStartY + (rightEndY - rightStartY) * 0.14;
+            // Graceful outward-bowing quadratic Bezier curves sweeping cleanly outside the circuit wires from capsule midpoints down to moving dots
+            const leftCpX = (leftEndX - 18) * (1 - dropP) + (leftMainWireX - 24) * dropP;
+            const leftCpY = leftStartY + (leftEndY - leftStartY) * (0.14 + 0.16 * dropP);
+            const rightCpX = (rightEndX + 18) * (1 - dropP) + (rightMainWireX + 24) * dropP;
+            const rightCpY = rightStartY + (rightEndY - rightStartY) * (0.14 + 0.16 * dropP);
 
             // Exact progressive De Casteljau subdivision from t = 0 to t = leadP
             const lQ0x = leftStartX + (leftCpX - leftStartX) * leadP;
@@ -4797,10 +4892,11 @@ function drawPart2FrameInternal(
           ctx.restore();
         }
 
-        const startX = restStartX + formulaDx;
+        // Keep entire U/Ue = I0 · R0 centered inside the capsule as subscript "e" pops in
+        const startX = restStartX + formulaDx + (ueExtraW * ueShiftP) * -0.5;
         const uCx = startX + uW / 2;
-        const eqCx = startX + uW + gapUEq + eqW / 2;
-        const iTargetCx = startX + uW + gapUEq + eqW + gapEqI + i0W / 2;
+        const eqCx = startX + uW + ueExtraW * ueShiftP + gapUEq + eqW / 2;
+        const iTargetCx = startX + uW + ueExtraW * ueShiftP + gapUEq + eqW + gapEqI + i0W / 2;
         const dotCx = iTargetCx + i0W / 2 + gapDot + dotW / 2;
         const r0TargetCx = dotCx + dotW / 2 + gapDot + r0W / 2;
 
@@ -4818,7 +4914,7 @@ function drawPart2FrameInternal(
         const r0CurX =
           formulaMoveP > 0 ? r0TargetCx : startColCx + (r0TargetCx - startColCx) * moveP;
         const r0CurY =
-          formulaMoveP > 0 ? formulaCy : p10ResSlotY + (restFormulaCy - p10ResSlotY) * moveP;
+          formulaMoveP > 0 ? capsuleTextCy : p10ResSlotY + (restFormulaCy - p10ResSlotY) * moveP;
 
         const savedFormulaColor = activeFormulaColor;
         const savedShadowAlpha = activeFormulaShadowAlpha;
@@ -4851,7 +4947,7 @@ function drawPart2FrameInternal(
               const iCurX =
                 formulaMoveP > 0 ? iTargetCx : startColCx + (iTargetCx - startColCx) * moveP;
               const iCurY =
-                formulaMoveP > 0 ? formulaCy : i0StartY + (restFormulaCy - i0StartY) * moveP;
+                formulaMoveP > 0 ? capsuleTextCy : i0StartY + (restFormulaCy - i0StartY) * moveP;
 
               ctx.save();
               ctx.globalAlpha = iAlpha;
@@ -4869,14 +4965,14 @@ function drawPart2FrameInternal(
               const dotScale = Math.max(0.01, easeOutBack(dotP));
               ctx.save();
               ctx.globalAlpha = clamp01(dotP * 1.8);
-              ctx.translate(dotCx, formulaCy);
+              ctx.translate(dotCx, capsuleTextCy);
               ctx.scale(dotScale, dotScale);
               drawOrangeText(ctx, '·', 0, 0, fs * 1.05, 'center');
               ctx.restore();
             }
           }
 
-          // Draw "U =" to the left of I0 · R0 (fades out cleanly with the capsule when I0 · R0 flies down)
+          // Draw "U =" (turning into "Ue =" in Phase 11g) to the left of I0 · R0 (fades out cleanly with capsule)
           if (ext >= EXT_P11C_UEQ_START && capsuleFadeOut > 0.004) {
             const ueqP = clamp01(
               (ext - EXT_P11C_UEQ_START) / (EXT_P11C_UEQ_END - EXT_P11C_UEQ_START),
@@ -4887,14 +4983,31 @@ function drawPart2FrameInternal(
 
             ctx.save();
             ctx.globalAlpha = ueqAlpha;
-            ctx.translate(uCx + ueqSlide, formulaCy);
+            ctx.translate(uCx + ueqSlide, capsuleTextCy);
             ctx.scale(ueqScale, ueqScale);
             drawOrangeText(ctx, 'U', 0, 0, fs, 'center');
             ctx.restore();
 
+            if (ueInRaw > 0.004) {
+              const subESize = fs * 0.64;
+              ctx.save();
+              ctx.font = `700 ${Math.round(subESize)}px ${COMIC_FONT_FAMILY}`;
+              const ew = ctx.measureText('e').width;
+              ctx.restore();
+              const eScale = Math.max(0.01, easeOutBack(ueInRaw)) * (0.9 + 0.1 * capsuleFadeOut);
+              const eAlpha = clamp01(ueInRaw * 1.8) * capsuleFadeOut;
+              const eCx = uCx + uW / 2 + ew * 0.42 + ueqSlide;
+              ctx.save();
+              ctx.globalAlpha = eAlpha;
+              ctx.translate(eCx, capsuleTextCy + fs * 0.2);
+              ctx.scale(eScale, eScale);
+              drawOrangeText(ctx, 'e', 0, 0, subESize, 'center');
+              ctx.restore();
+            }
+
             ctx.save();
             ctx.globalAlpha = ueqAlpha;
-            ctx.translate(eqCx + ueqSlide, formulaCy);
+            ctx.translate(eqCx + ueqSlide, capsuleTextCy);
             ctx.scale(ueqScale, ueqScale);
             drawOrangeText(ctx, '=', 0, 0, fs, 'center');
             ctx.restore();
@@ -5083,7 +5196,7 @@ function drawPart2FrameInternal(
 
               const curGrpCx =
                 i0R0StartCx + (p12Slot1Cx - i0R0StartCx) * flyUeP + 40 * Math.sin(flyUeP * Math.PI);
-              const curGrpCy = lowerFormulaCy + (p12FormulaY - lowerFormulaCy) * flyUeP;
+              const curGrpCy = capsuleTextCy + (p12FormulaY - capsuleTextCy) * flyUeP;
               const curGrpFs = fs + (p12Fs - fs) * flyUeP;
               const curGrpGapDot = gapDot + (p12GapDot - gapDot) * flyUeP;
 

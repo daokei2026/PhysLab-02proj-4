@@ -8,6 +8,8 @@ import {
 } from '../lib/hatchedBoilText';
 import { getCachedMediaObjectUrl } from '../lib/mediaCache';
 import {
+  PART2_DING2_START_SEC,
+  PART2_DING2_URL,
   PART2_DING_START_SEC,
   PART2_DING_URL,
   PART2_VOICEOVER2_START_SEC,
@@ -53,6 +55,7 @@ const AUDIO_TRACKS = [
   { url: PART2_VOICEOVER6_URL, startSec: PART2_VOICEOVER6_START_SEC, fallbackDur: 12.22 },
   { url: PART2_VOICEOVER7_URL, startSec: PART2_VOICEOVER7_START_SEC, fallbackDur: 9.68 },
   { url: PART2_VOICEOVER8_URL, startSec: PART2_VOICEOVER8_START_SEC, fallbackDur: 16.36 },
+  { url: PART2_DING2_URL, startSec: PART2_DING2_START_SEC, fallbackDur: 0.85 },
 ] as const;
 
 const TRACK_PREFETCH_LEAD_SEC = 4.0;
