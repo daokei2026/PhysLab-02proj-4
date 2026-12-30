@@ -278,7 +278,7 @@ export function Part2Controls({
                 <input
                   type="range"
                   min={7.5}
-                  max={120.0}
+                  max={160.0}
                   step={0.25}
                   value={config.durationSec}
                   onChange={(e) => onChange({ durationSec: Number(e.target.value) })}

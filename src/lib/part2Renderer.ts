@@ -49,8 +49,13 @@ export const PART2_VOICEOVER5_URL = '/assets/aistudio/part2-voiceover-v5.wav?v=1
 export const PART2_VOICEOVER5_START_SEC = 79.0;
 export const PART2_VOICEOVER6_URL = '/assets/aistudio/part2-voiceover-v6.wav?v=1';
 export const PART2_VOICEOVER6_START_SEC = 90.0;
-export const PART2_DUAL_VOLT_DIAGRAM_URL = '/assets/aistudio/__________.drawio-2_ea8b64c6.png';
-export const PART2_AMMETER_CIRCUIT_URL = '/assets/aistudio/__________.drawio-5_959245d9.png';
+export const PART2_VOICEOVER7_URL = '/assets/aistudio/part2-voiceover-v7.wav?v=1';
+export const PART2_VOICEOVER7_START_SEC = 104.0;
+export const PART2_VOICEOVER8_URL = '/assets/aistudio/part2-voiceover-v8.wav?v=2';
+export const PART2_VOICEOVER8_START_SEC = 114.0;
+export const PART2_DUAL_VOLT_DIAGRAM_URL = '/assets/aistudio/__________.drawio-8_0f8f53e9.png';
+export const PART2_AMMETER_CIRCUIT_URL = '/assets/aistudio/__________.drawio-5_959245d9.png?v=3';
+export const PART2_PARALLEL_AMM_CIRCUIT_URL = '/assets/aistudio/__________.drawio-8_fe25ef6b.png';
 export const PART2_POINTER_HAND_URL = '/assets/aistudio/image_204e9668.png';
 export const PART2_SWITCH_URL = '/assets/aistudio/__-____adfcb5ea.png';
 export const PART2_DING_URL = '/assets/aistudio/ding-chime.wav?v=2';
@@ -75,6 +80,7 @@ export interface Part2Assets {
   sketchCutout: HTMLImageElement | null;
   dualVoltDiagram: HTMLImageElement | null;
   ammeterCircuitDiagram?: HTMLImageElement | null;
+  parallelAmmCircuitDiagram?: HTMLImageElement | null;
   pointerHand?: HTMLImageElement | null;
   switchImg?: HTMLImageElement | null;
 }
@@ -96,7 +102,7 @@ export interface Part2Config {
 }
 
 export const DEFAULT_PART2_CONFIG: Part2Config = {
-  durationSec: 104.0,
+  durationSec: 131.5,
   transitionDurationSec: PART2_DEFAULT_TRANSITION_SEC,
   centerHoldDurationSec: PART2_DEFAULT_CENTER_HOLD_SEC,
   diagramScale: 0.63,
@@ -232,18 +238,63 @@ const EXT_P11_SWITCH_CLOSE_END = 77.2; // 93.40s: current begins flowing, bulb d
 const EXT_P11_SLIDE_MID_START = 77.4; // 93.60s: slider P moves up to middle -> brighter bulb, needle mid
 const EXT_P11_SLIDE_MID_END = 78.55; // 94.75s
 const P11_LABEL_FONT_SIZE = 76; // enlarged +2 sizes from 62px (shared across circuit I, tray I/R0, and U = I · R0)
-const EXT_P11_I_IN_START = 78.65; // 94.85s: "I" label pops above circuit ammeter
+const EXT_P11_I_IN_START = 78.65; // 94.85s: "IL" label pops above circuit ammeter
 const EXT_P11_I_IN_END = 79.2; // 95.40s
-// Phase 11c (96.20s -> 104.00s): tool tray emphasis frames -> I & R0 appear on left -> move left into I·R0 -> U= appears
-const EXT_P11C_HL_START = 80.0; // 96.20s: tool tray ammeter & fixed resistor emphasis boxes reappear
-const EXT_P11C_LABELS_START = 80.8; // 97.00s: I left of ammeter box & R0 left of resistor box pop in
-const EXT_P11C_LABELS_END = 81.35; // 97.55s
-const EXT_P11C_MOVE_START = 81.8; // 98.00s: I & R0 move smoothly leftward into circuit center
-const EXT_P11C_MOVE_END = 82.9; // 99.10s
-const EXT_P11C_DOT_START = 82.7; // 98.90s: "·" pops in between I & R0 to form I·R0
-const EXT_P11C_DOT_END = 83.08; // 99.28s
-const EXT_P11C_UEQ_START = 83.15; // 99.35s: "U=" pops in to the left of I·R0
-const EXT_P11C_UEQ_END = 83.75; // 99.95s
+// Phase 11c (104.00s -> 114.50s): tool tray emphasis (1:44) -> R0 pops in (1:47) -> I0 pops in (1:48) -> merge into I0·R0 at midpoint -> U= appears
+const EXT_P11C_HL_START = 87.8; // 104.00s (1:44): tool tray ammeter & fixed resistor emphasis boxes reappear
+const EXT_P11C_R0_START = 90.8; // 107.00s (1:47): R0 pops in to the left of fixed resistor box
+const EXT_P11C_R0_END = 91.35; // 107.55s
+const EXT_P11C_I_START = 91.8; // 108.00s (1:48): I0 pops in to the left of ammeter box
+const EXT_P11C_I_END = 92.35; // 108.55s
+const EXT_P11C_MOVE_START = 92.8; // 109.00s (1:49): I0 & R0 converge smoothly to vertical midpoint right beside tool tray
+const EXT_P11C_MOVE_END = 93.7; // 109.90s
+const EXT_P11C_DOT_START = 93.5; // 109.70s: "·" pops in between I0 & R0 to form I0·R0
+const EXT_P11C_DOT_END = 93.88; // 110.08s
+const EXT_P11C_UEQ_START = 94.0; // 110.20s: "U=" pops in to the left of I0·R0
+const EXT_P11C_UEQ_END = 94.6; // 110.80s
+// Phase 11d (122.00s / 2:02): quick open/off/zero -> slide lower branch & fly resistor/ammeter -> settle pure live drawio-8 -> quick re-close/light/dual-needle deflect
+const EXT_P11D_START = 105.8; // 122.00s (2:02): switch opens quickly, current off, bulb off, needle returns to 0
+const EXT_P11D_OPEN_END = 106.15; // quick open/reset finished before resistor leaves tool tray
+const EXT_P11D_HL_OUT_END = 106.2; // emphasis frames fade out
+const EXT_P11D_SLIDE_START = 106.2; // lower bulb (+86/79) & lower ammeter (+64) slide downward
+const EXT_P11D_SLIDE_END = 107.05;
+const EXT_P11D_RES_FLY_START = 106.25; // fixed resistor lifts off first into middle gap
+const EXT_P11D_RES_FLY_END = 107.1;
+const EXT_P11D_AMM_FLY_START = 106.85; // upper ammeter lifts off right after resistor
+const EXT_P11D_AMM_FLY_END = 107.7;
+const EXT_P11D_WIRES_START = 107.2; // parallel branch wires + final pure live drawio-8_fe25ef6b fade in cleanly
+const EXT_P11D_WIRES_END = 107.75;
+const EXT_P11D_MORPH_START = EXT_P11D_WIRES_START;
+const EXT_P11D_MORPH_END = EXT_P11D_WIRES_END;
+const EXT_P11D_RECLOSE_START = 107.85; // final circuit settled: switch closes rapidly
+const EXT_P11D_RECLOSE_END = 108.15; // current flows along both branches, bulb lights, both needles deflect to middle
+const EXT_P11D_DEFLECT_END = 108.5;
+const EXT_P11D_FORMULA_MOVE_START = 107.45; // U = I0 · R0 moves above resistor & upper ammeter (2mm clearance)
+const EXT_P11D_FORMULA_MOVE_END = 108.5;
+const NEW_PAR_AMM_CIRCUIT_W = 464;
+const NEW_PAR_AMM_CIRCUIT_H = 588;
+const NEW_PAR_TOP_AMM_SRC = { x: 204, y: 290, w: 116, h: 108 };
+const NEW_PAR_BOT_AMM_SRC = { x: 204, y: 477, w: 116, h: 108 };
+const NEW_PAR_RES_SRC = { x: 70, y: 353, w: 90, h: 30 };
+const NEW_PAR_BULB_SHIFT_Y = 79;
+const NEW_PAR_BOT_AMM_SHIFT_Y = 64;
+const NEW_PAR_BULB_CENTER = { x: 114.5, y: 469.5 };
+const NEW_PAR_TOP_NEEDLE = {
+  pivotX: 261.5,
+  pivotY: 376,
+  zeroAngle: (-126.1 * Math.PI) / 180,
+  midAngle: (-90 * Math.PI) / 180,
+  len: 62,
+  clip: { x: 213, y: 301, w: 96, h: 52 },
+};
+const NEW_PAR_BOT_NEEDLE = {
+  pivotX: 261.5,
+  pivotY: 563,
+  zeroAngle: (-126.1 * Math.PI) / 180,
+  midAngle: (-90 * Math.PI) / 180,
+  len: 62,
+  clip: { x: 213, y: 488, w: 96, h: 52 },
+};
 
 const NEW_AMM_SW_PIVOT = { x: 287, y: 100 };
 const NEW_AMM_BULB_CENTER = { x: 114.5, y: 385 };
@@ -306,9 +357,11 @@ export function getPart2Cues(config: Part2Config): Part2Cue[] {
       { time: r(ext0 + EXT_P11_HL_FADE_START + 0.3), label: `${(ext0 + EXT_P11_HL_FADE_START).toFixed(1)}s 强调框消失` },
       { time: r(ext0 + EXT_P11_NEW_IN_END + 0.2), label: `${(ext0 + EXT_P11_OLD_OUT_START).toFixed(1)}s 消隐换新电路` },
       { time: r(ext0 + EXT_P11_SWITCH_CLOSE_END + 0.1), label: `${(ext0 + EXT_P11_SLIDE_BOT_START).toFixed(1)}s 闭合并上滑` },
-      { time: r(ext0 + EXT_P11_I_IN_END + 0.1), label: `${(ext0 + EXT_P11_I_IN_START).toFixed(1)}s 电流表显示I` },
-      { time: r(ext0 + EXT_P11C_LABELS_END + 0.1), label: `${(ext0 + EXT_P11C_HL_START).toFixed(1)}s 工具强调/I与R0` },
-      { time: r(ext0 + EXT_P11C_UEQ_END + 0.1), label: `${(ext0 + EXT_P11C_MOVE_START).toFixed(1)}s U=I·R0` },
+      { time: r(ext0 + EXT_P11_I_IN_END + 0.1), label: `${(ext0 + EXT_P11_I_IN_START).toFixed(1)}s 电流表显示IL` },
+      { time: r(ext0 + EXT_P11C_I_END + 0.1), label: `${(ext0 + EXT_P11C_HL_START).toFixed(1)}s 工具强调/R0与I0` },
+      { time: r(ext0 + EXT_P11C_UEQ_END + 0.1), label: `${(ext0 + EXT_P11C_MOVE_START).toFixed(1)}s U=I0·R0` },
+      { time: r(ext0 + EXT_P11D_MORPH_END + 0.1), label: `${(ext0 + EXT_P11D_START).toFixed(1)}s 并联支路飞入` },
+      { time: r(ext0 + EXT_P11D_FORMULA_MOVE_END + 0.1), label: `${(ext0 + EXT_P11D_FORMULA_MOVE_START).toFixed(1)}s 公式移至上方` },
     ];
   }
   const D = Math.max(0.5, config.transitionDurationSec);
@@ -350,9 +403,11 @@ export function getPart2Cues(config: Part2Config): Part2Cue[] {
     { time: r(ext0 + EXT_P11_HL_FADE_START + 0.3), label: `${(ext0 + EXT_P11_HL_FADE_START).toFixed(1)}s 强调框消失` },
     { time: r(ext0 + EXT_P11_NEW_IN_END + 0.2), label: `${(ext0 + EXT_P11_OLD_OUT_START).toFixed(1)}s 消隐换新电路` },
     { time: r(ext0 + EXT_P11_SWITCH_CLOSE_END + 0.1), label: `${(ext0 + EXT_P11_SLIDE_BOT_START).toFixed(1)}s 闭合并上滑` },
-    { time: r(ext0 + EXT_P11_I_IN_END + 0.1), label: `${(ext0 + EXT_P11_I_IN_START).toFixed(1)}s 电流表显示I` },
-    { time: r(ext0 + EXT_P11C_LABELS_END + 0.1), label: `${(ext0 + EXT_P11C_HL_START).toFixed(1)}s 工具强调/I与R0` },
-    { time: r(ext0 + EXT_P11C_UEQ_END + 0.1), label: `${(ext0 + EXT_P11C_MOVE_START).toFixed(1)}s U=I·R0` },
+    { time: r(ext0 + EXT_P11_I_IN_END + 0.1), label: `${(ext0 + EXT_P11_I_IN_START).toFixed(1)}s 电流表显示IL` },
+    { time: r(ext0 + EXT_P11C_I_END + 0.1), label: `${(ext0 + EXT_P11C_HL_START).toFixed(1)}s 工具强调/R0与I0` },
+    { time: r(ext0 + EXT_P11C_UEQ_END + 0.1), label: `${(ext0 + EXT_P11C_MOVE_START).toFixed(1)}s U=I0·R0` },
+    { time: r(ext0 + EXT_P11D_MORPH_END + 0.1), label: `${(ext0 + EXT_P11D_START).toFixed(1)}s 并联支路飞入` },
+    { time: r(ext0 + EXT_P11D_FORMULA_MOVE_END + 0.1), label: `${(ext0 + EXT_P11D_FORMULA_MOVE_START).toFixed(1)}s 公式移至上方` },
   ];
 }
 
@@ -770,6 +825,427 @@ function drawAmmeterCircuitDiagram(
   }
 }
 
+interface NewParAmmLiveCache {
+  img: HTMLImageElement;
+  cleanBase: HTMLCanvasElement;
+}
+
+let newParAmmLiveCache: NewParAmmLiveCache | null = null;
+
+function eraseZeroNeedleAt(
+  data: Uint8ClampedArray,
+  imgW: number,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  protectY0: number,
+  protectY1: number,
+): void {
+  const dx = x1 - x0;
+  const dy = y1 - y0;
+  const lenSq = dx * dx + dy * dy;
+  for (let y = Math.floor(Math.min(y0, y1) - 3); y <= Math.ceil(Math.max(y0, y1) + 3); y++) {
+    for (let x = 222; x <= 250; x++) {
+      if (x <= 228 && y >= protectY0 && y <= protectY1) continue;
+      const t = Math.max(0, Math.min(1, ((x - x0) * dx + (y - y0) * dy) / lenSq));
+      const px = x0 + t * dx;
+      const py = y0 + t * dy;
+      if (Math.hypot(x - px, y - py) > 2.35) continue;
+      const idx = (y * imgW + x) * 4;
+      const r = data[idx];
+      const g = data[idx + 1];
+      const b = data[idx + 2];
+      const maxC = Math.max(r, g, b);
+      const minC = Math.min(r, g, b);
+      if (maxC < 228 && maxC - minC < 32) {
+        data[idx] = 244;
+        data[idx + 1] = 244;
+        data[idx + 2] = 253;
+      }
+    }
+  }
+}
+
+function getNewParAmmLiveCache(diagram: HTMLImageElement): NewParAmmLiveCache {
+  if (newParAmmLiveCache && newParAmmLiveCache.img === diagram) {
+    return newParAmmLiveCache;
+  }
+  const baseCanvas = document.createElement('canvas');
+  baseCanvas.width = NEW_PAR_AMM_CIRCUIT_W;
+  baseCanvas.height = NEW_PAR_AMM_CIRCUIT_H;
+  const bctx = baseCanvas.getContext('2d', { willReadFrequently: true });
+  if (bctx) {
+    bctx.drawImage(diagram, 0, 0, NEW_PAR_AMM_CIRCUIT_W, NEW_PAR_AMM_CIRCUIT_H);
+    // Erase raised open switch blade + red handle cleanly (same geometry as drawio-5)
+    bctx.clearRect(284, 52, 72, 39);
+    bctx.clearRect(286, 89, 18, 4);
+    bctx.clearRect(291, 90, 15, 7);
+    // Erase both static zero-pointing ammeter needles while protecting tiny '0' digits
+    const imgData = bctx.getImageData(0, 0, NEW_PAR_AMM_CIRCUIT_W, NEW_PAR_AMM_CIRCUIT_H);
+    eraseZeroNeedleAt(imgData.data, NEW_PAR_AMM_CIRCUIT_W, 225.5, 325.5, 246.0, 351.5, 327, 333);
+    eraseZeroNeedleAt(imgData.data, NEW_PAR_AMM_CIRCUIT_W, 225.5, 512.5, 246.0, 538.5, 514, 520);
+    bctx.putImageData(imgData, 0, 0);
+  }
+  newParAmmLiveCache = { img: diagram, cleanBase: baseCanvas };
+  return newParAmmLiveCache;
+}
+
+/** Draw animated light-green dashed current flow hugging exact measured wire paths of drawio-8_fe25ef6b.png */
+function drawNewParAmmCurrentFlow(
+  ctx: CanvasRenderingContext2D,
+  diagLeft: number,
+  diagTop: number,
+  scaleFactor: number,
+  flowPhase: number,
+  brightness: number,
+): void {
+  const segments: ReadonlyArray<ReadonlyArray<RoundedWirePt>> = [
+    // PS (+) -> closed switch -> vertical rheostat top-right terminal
+    [
+      { x: 180.5, y: 114.0 },
+      { x: 180.5, y: 137.0, r: 10 },
+      { x: 268.5, y: 137.0, r: 10 },
+      { x: 268.5, y: 104.5, r: 3 },
+      { x: 355.0, y: 104.5, r: 2 },
+      { x: 447.5, y: 104.5, r: 10 },
+      { x: 447.5, y: 209.0 },
+    ],
+    // Rheostat top-right -> copper coil -> P slider (y=225.5) -> bottom-left -> split junction (388.5, 367.5)
+    [
+      { x: 447.5, y: 209.0 },
+      { x: 420.0, y: 209.0, r: 4 },
+      { x: 420.0, y: 225.5, r: 3 },
+      { x: 388.5, y: 225.5, r: 3 },
+      { x: 388.5, y: 367.5 },
+    ],
+    // Upper parallel branch: junction -> upper ammeter middle 0.6 post
+    [
+      { x: 388.5, y: 367.5 },
+      { x: 266.0, y: 367.5 },
+    ],
+    // Upper parallel branch: upper ammeter (-) -> fixed resistor right cap
+    [
+      { x: 216.0, y: 367.5 },
+      { x: 159.0, y: 367.5 },
+    ],
+    // Upper parallel branch: fixed resistor left cap -> left brown junction
+    [
+      { x: 70.0, y: 367.5 },
+      { x: 2.5, y: 367.5 },
+    ],
+    // Lower parallel branch: junction -> bottom-right elbow -> lower ammeter middle 0.6 post
+    [
+      { x: 388.5, y: 367.5 },
+      { x: 388.5, y: 553.5, r: 7 },
+      { x: 266.0, y: 553.5 },
+    ],
+    // Lower parallel branch: lower ammeter (-) -> bulb bottom
+    [
+      { x: 216.0, y: 553.5 },
+      { x: 114.5, y: 553.5, r: 10 },
+      { x: 114.5, y: 530.0 },
+    ],
+    // Lower parallel branch: bulb left -> left brown vertical wire -> junction
+    [
+      { x: 88.0, y: 515.5 },
+      { x: 2.5, y: 515.5, r: 9 },
+      { x: 2.5, y: 367.5 },
+    ],
+    // Main return wire: left junction -> PS (-)
+    [
+      { x: 2.5, y: 367.5 },
+      { x: 2.5, y: 136.0, r: 9 },
+      { x: 146.5, y: 136.0, r: 10 },
+      { x: 146.5, y: 114.0 },
+    ],
+  ];
+
+  ctx.save();
+  try {
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.setLineDash([14, 15]);
+    ctx.lineDashOffset = -flowPhase;
+
+    ctx.strokeStyle = `rgba(120, 255, 145, ${(0.36 * brightness).toFixed(3)})`;
+    ctx.lineWidth = 10.5;
+    for (const seg of segments) {
+      traceRoundedSourcePath(ctx, diagLeft, diagTop, scaleFactor, seg);
+      ctx.stroke();
+    }
+
+    ctx.strokeStyle = `rgba(148, 255, 162, ${(0.96 * brightness).toFixed(3)})`;
+    ctx.lineWidth = 5.2;
+    for (const seg of segments) {
+      traceRoundedSourcePath(ctx, diagLeft, diagTop, scaleFactor, seg);
+      ctx.stroke();
+    }
+  } finally {
+    ctx.restore();
+  }
+}
+
+/** Draw pure, unclipped live parallel-branch circuit (drawio-8_fe25ef6b.png) with zero extra or broken wires */
+function drawLiveParallelAmmCircuitDiagram(
+  ctx: CanvasRenderingContext2D,
+  diagram: HTMLImageElement,
+  diagLeft: number,
+  diagTop: number,
+  drawW: number,
+  backingMode: DiagramBackingMode,
+  alpha: number,
+  switchAngleRad: number,
+  bulbIntensity: number,
+  meterDeflectP: number,
+  flowPhase: number,
+  flowActive: boolean,
+  flowBrightness: number,
+  timeSec: number,
+): void {
+  if (!isImageReady(diagram) || alpha <= 0.004 || !(drawW > 0)) return;
+  const cache = getNewParAmmLiveCache(diagram);
+  const drawH = drawW * (NEW_PAR_AMM_CIRCUIT_H / NEW_PAR_AMM_CIRCUIT_W);
+  const sf = drawW / NEW_PAR_AMM_CIRCUIT_W;
+
+  ctx.save();
+  try {
+    ctx.globalAlpha = alpha;
+    if (backingMode === 'transparent-glow') {
+      ctx.save();
+      ctx.shadowColor = 'rgba(220, 236, 255, 0.44)';
+      ctx.shadowBlur = 12;
+      ctx.drawImage(cache.cleanBase, diagLeft, diagTop, drawW, drawH);
+      ctx.restore();
+    }
+    // 1. Exact pure base image (only open switch blade & 2 static zero needles erased)
+    ctx.drawImage(cache.cleanBase, diagLeft, diagTop, drawW, drawH);
+
+    // 2. Animated light-green dashed current flow along main + both parallel branches
+    if (flowActive && flowBrightness > 0.01) {
+      drawNewParAmmCurrentFlow(ctx, diagLeft, diagTop, sf, flowPhase, flowBrightness);
+    }
+
+    // 3. Dynamic switch blade
+    ctx.save();
+    ctx.translate(diagLeft, diagTop);
+    ctx.scale(sf, sf);
+    drawSwitchBlade(ctx, switchAngleRad, NEW_AMM_SW_PIVOT);
+    ctx.restore();
+
+    // 4. Dynamic glowing bulb
+    if (bulbIntensity > 0.01) {
+      drawBulbGlow(ctx, diagLeft, diagTop, sf, bulbIntensity, timeSec, NEW_PAR_BULB_CENTER);
+    }
+
+    // 5. Crisp bold Arial 'A' dial glyphs on both ammeters
+    drawBoldArialMeterGlyph(
+      ctx,
+      diagLeft + NEW_PAR_TOP_AMM_SRC.x * sf,
+      diagTop + NEW_PAR_TOP_AMM_SRC.y * sf,
+      NEW_PAR_TOP_AMM_SRC.w * sf,
+      NEW_PAR_TOP_AMM_SRC.h * sf,
+      'A',
+    );
+    drawBoldArialMeterGlyph(
+      ctx,
+      diagLeft + NEW_PAR_BOT_AMM_SRC.x * sf,
+      diagTop + NEW_PAR_BOT_AMM_SRC.y * sf,
+      NEW_PAR_BOT_AMM_SRC.w * sf,
+      NEW_PAR_BOT_AMM_SRC.h * sf,
+      'A',
+    );
+
+    // 6. Both dynamic pivoting ammeter needles
+    drawMeterNeedle(ctx, diagLeft, diagTop, sf, NEW_PAR_TOP_NEEDLE, meterDeflectP);
+    drawMeterNeedle(ctx, diagLeft, diagTop, sf, NEW_PAR_BOT_NEEDLE, meterDeflectP);
+  } finally {
+    ctx.restore();
+  }
+}
+
+/**
+ * Transition from live drawio-5 circuit (already opened/unlit/zeroed) to parallel-branch drawio-8_fe25ef6b.png:
+ * - Upper half (PS, open switch, vertical rheostat, top wires) stays 100% solid and never fades out.
+ * - Lower bulb and lower ammeter slide smoothly downward with temporary stretching connecting wires that fade cleanly out once drawio-8 locks in.
+ * - Once wiresAlpha === 1, ONLY the pure unclipped drawLiveParallelAmmCircuitDiagram is drawn (zero extra or broken wires).
+ */
+function drawParallelAmmTransitionDiagram(
+  ctx: CanvasRenderingContext2D,
+  oldDiagram: HTMLImageElement,
+  newDiagram: HTMLImageElement | null | undefined,
+  centerX: number,
+  centerY: number,
+  drawW: number,
+  backingMode: DiagramBackingMode,
+  alpha: number,
+  sliderY: number,
+  switchAngleRad: number,
+  timeSec: number,
+  slideP: number,
+  wiresAlpha: number,
+  parSwitchAngleRad: number,
+  parBulbIntensity: number,
+  parDeflectP: number,
+  parFlowPhase: number,
+  parFlowActive: boolean,
+  parFlowBrightness: number,
+): void {
+  if (!isImageReady(oldDiagram) || alpha <= 0.004 || !(drawW > 0)) return;
+  const oldDrawH = drawW * (NEW_AMM_CIRCUIT_H / NEW_AMM_CIRCUIT_W);
+  const sf = drawW / NEW_AMM_CIRCUIT_W;
+  const diagLeft = centerX - drawW / 2;
+  const diagTop = centerY - oldDrawH / 2;
+
+  // Fully settled: render ONLY pure unclipped live drawio-8_fe25ef6b.png (zero double lines, zero cut wires)
+  if (wiresAlpha >= 0.999 && isImageReady(newDiagram)) {
+    drawLiveParallelAmmCircuitDiagram(
+      ctx,
+      newDiagram,
+      diagLeft,
+      diagTop,
+      drawW,
+      backingMode,
+      alpha,
+      parSwitchAngleRad,
+      parBulbIntensity,
+      parDeflectP,
+      parFlowPhase,
+      parFlowActive,
+      parFlowBrightness,
+      timeSec,
+    );
+    return;
+  }
+
+  const cache = getNewAmmLiveCache(oldDiagram);
+  const bulbDy = NEW_PAR_BULB_SHIFT_Y * slideP;
+  const ammDy = NEW_PAR_BOT_AMM_SHIFT_Y * slideP;
+  const liveFadeOut = 1 - wiresAlpha;
+
+  ctx.save();
+  try {
+    ctx.globalAlpha = alpha;
+
+    // 1. Temporary stretching wires (fade smoothly out as exact drawio-8 wires fade in so zero extra lines remain)
+    if (liveFadeOut > 0.004) {
+      ctx.save();
+      ctx.globalAlpha = alpha * liveFadeOut;
+      ctx.translate(diagLeft, diagTop);
+      ctx.scale(sf, sf);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      // Left dark-brown vertical wire down to sliding bulb left terminal (lands exactly at y=515.5)
+      const bulbLeftY = 429.5 + 86.0 * slideP;
+      ctx.strokeStyle = '#330000';
+      ctx.lineWidth = 5.5;
+      ctx.beginPath();
+      ctx.moveTo(2.5, 282);
+      ctx.lineTo(2.5, bulbLeftY);
+      ctx.lineTo(88, bulbLeftY);
+      ctx.stroke();
+
+      // Bottom dark-brown L-wire from sliding bulb bottom to sliding lower ammeter (-) post (lands at y=553.5)
+      const bulbBotY = 456 + 79.0 * slideP;
+      const ammWireY = 488.5 + 65.0 * slideP;
+      ctx.beginPath();
+      ctx.moveTo(114.5, bulbBotY);
+      ctx.lineTo(114.5, Math.max(bulbBotY, ammWireY));
+      ctx.lineTo(204, ammWireY);
+      ctx.stroke();
+
+      // Right red vertical wire down to sliding lower ammeter elbow (lands at y=553.5)
+      const ammRedY = 490.0 + 63.5 * slideP;
+      ctx.strokeStyle = '#CC0000';
+      ctx.lineWidth = 5.5;
+      ctx.beginPath();
+      ctx.moveTo(388.5, 344);
+      ctx.lineTo(388.5, ammRedY);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 2. Static TOP HALF (PS + open switch + vertical rheostat + top wires): NEVER fades out!
+    ctx.save();
+    ctx.globalAlpha = alpha * liveFadeOut;
+    ctx.beginPath();
+    ctx.rect(diagLeft - 16, diagTop - 16, drawW + 32, 286 * sf + 16);
+    ctx.rect(diagLeft + 365 * sf, diagTop + 286 * sf, (NEW_AMM_CIRCUIT_W - 365) * sf + 16, 62 * sf);
+    ctx.clip();
+    drawLiveAmmeterCircuitDiagram(
+      ctx,
+      oldDiagram,
+      centerX,
+      centerY,
+      drawW,
+      backingMode,
+      1,
+      sliderY,
+      switchAngleRad,
+      0,
+      0,
+      0,
+      false,
+      0,
+      timeSec,
+    );
+    ctx.restore();
+
+    // 3. Sliding LOWER components (unlit bulb + zeroed lower ammeter)
+    if (liveFadeOut > 0.004) {
+      ctx.save();
+      ctx.globalAlpha = alpha * liveFadeOut;
+      if (backingMode === 'transparent-glow') {
+        ctx.shadowColor = 'rgba(220, 236, 255, 0.36)';
+        ctx.shadowBlur = 10;
+      }
+      // 3a. Sliding unlit bulb
+      ctx.save();
+      ctx.translate(diagLeft, diagTop + bulbDy * sf);
+      ctx.scale(sf, sf);
+      ctx.drawImage(cache.cleanBase, 56, 348, 120, 112, 56, 348, 120, 112);
+      ctx.restore();
+
+      // 3b. Sliding zeroed lower ammeter + right red elbow
+      const ammLeft = diagLeft + NEW_AMM_CIRCUIT_METER_SRC.x * sf;
+      const ammTop = diagTop + (NEW_AMM_CIRCUIT_METER_SRC.y + ammDy) * sf;
+      const ammW = NEW_AMM_CIRCUIT_METER_SRC.w * sf;
+      const ammH = NEW_AMM_CIRCUIT_METER_SRC.h * sf;
+      ctx.save();
+      ctx.translate(diagLeft, diagTop + ammDy * sf);
+      ctx.scale(sf, sf);
+      ctx.drawImage(cache.cleanBase, 198, 408, 196, 115, 198, 408, 196, 115);
+      ctx.restore();
+      drawBoldArialMeterGlyph(ctx, ammLeft, ammTop, ammW, ammH, 'A');
+      drawMeterNeedle(ctx, diagLeft, diagTop + ammDy * sf, sf, NEW_AMM_NEEDLE, 0);
+      ctx.restore();
+    }
+
+    // 4. Full pure live drawio-8_fe25ef6b.png fades cleanly in over the transition (upper half stays solid because 1-a + a = 1)
+    if (wiresAlpha > 0.004 && isImageReady(newDiagram)) {
+      drawLiveParallelAmmCircuitDiagram(
+        ctx,
+        newDiagram,
+        diagLeft,
+        diagTop,
+        drawW,
+        backingMode,
+        alpha * wiresAlpha,
+        parSwitchAngleRad,
+        parBulbIntensity,
+        parDeflectP,
+        parFlowPhase,
+        parFlowActive,
+        parFlowBrightness,
+        timeSec,
+      );
+    }
+  } finally {
+    ctx.restore();
+  }
+}
+
 interface NewAmmLiveCache {
   img: HTMLImageElement;
   cleanBase: HTMLCanvasElement;
@@ -926,15 +1402,15 @@ function drawNewAmmCurrentFlow(
       { x: 446.5, y: 105.0, r: 10 },
       { x: 446.5, y: 209.0 },
     ],
-    // Rheostat top-right -> active upper copper coil -> P slider -> metal rod -> bottom-left -> ammeter (3)
+    // Rheostat top-right -> active upper copper coil -> P slider -> metal rod -> bottom-left -> ammeter (0.6)
     [
       { x: 446.5, y: 209.0 },
       { x: 420.0, y: 209.0, r: 4 },
       { x: 420.0, y: sliderY, r: 3 },
       { x: 388.5, y: sliderY, r: 3 },
       { x: 388.5, y: 346.0 },
-      { x: 388.5, y: 492.0, r: 10 },
-      { x: 305.0, y: 492.0 },
+      { x: 388.5, y: 490.0, r: 7 },
+      { x: 266.0, y: 490.0 },
     ],
     // Ammeter (-) -> bulb bottom terminal
     [
@@ -2090,7 +2566,7 @@ function drawCurrentFlow(
   brightness: number, // 0.55..1.0
 ): void {
   const mainSegments: ReadonlyArray<ReadonlyArray<RoundedWirePt>> = [
-    // PS (+) -> switch left -> across closed switch -> switch right -> ammeter (3)
+    // PS (+) -> switch left -> across closed switch -> switch right -> ammeter (0.6)
     [
       { x: 180.0, y: 110 },
       { x: 180.0, y: 137.5, r: 10 },
@@ -2210,14 +2686,43 @@ function drawOrangeSubscriptE(
   drawOrangeText(ctx, 'e', startX + bw + ew * 0.42, cy + fontSize * 0.2, subSize, 'center');
 }
 
-/** Measure & draw orange "R₀" (0 subscript) centered at (cx, cy) */
-function measureR0Width(ctx: CanvasRenderingContext2D, fontSize: number): number {
+/** Measure & draw orange base letter + subscript (e.g., "R0", "I0", "IL") centered at (cx, cy) */
+function measureBaseSubWidth(
+  ctx: CanvasRenderingContext2D,
+  base: string,
+  sub: string,
+  fontSize: number,
+): number {
   ctx.font = `700 ${Math.round(fontSize)}px ${COMIC_FONT_FAMILY}`;
-  const rw = ctx.measureText('R').width;
+  const bw = ctx.measureText(base).width;
   const subSize = fontSize * 0.62;
   ctx.font = `700 ${Math.round(subSize)}px ${COMIC_FONT_FAMILY}`;
-  const zw = ctx.measureText('0').width;
-  return rw + zw * 0.9;
+  const sw = ctx.measureText(sub).width;
+  return bw + sw * 0.9;
+}
+
+function drawOrangeSubscript(
+  ctx: CanvasRenderingContext2D,
+  base: string,
+  sub: string,
+  cx: number,
+  cy: number,
+  fontSize: number,
+): void {
+  ctx.font = `700 ${Math.round(fontSize)}px ${COMIC_FONT_FAMILY}`;
+  const bw = ctx.measureText(base).width;
+  const subSize = fontSize * 0.62;
+  ctx.font = `700 ${Math.round(subSize)}px ${COMIC_FONT_FAMILY}`;
+  const sw = ctx.measureText(sub).width;
+  const totalW = bw + sw * 0.9;
+  const startX = cx - totalW / 2;
+
+  drawOrangeText(ctx, base, startX + bw / 2, cy, fontSize, 'center');
+  drawOrangeText(ctx, sub, startX + bw + sw * 0.4, cy + fontSize * 0.22, subSize, 'center');
+}
+
+function measureR0Width(ctx: CanvasRenderingContext2D, fontSize: number): number {
+  return measureBaseSubWidth(ctx, 'R', '0', fontSize);
 }
 
 function drawOrangeR0(
@@ -2226,16 +2731,7 @@ function drawOrangeR0(
   cy: number,
   fontSize: number,
 ): void {
-  ctx.font = `700 ${Math.round(fontSize)}px ${COMIC_FONT_FAMILY}`;
-  const rw = ctx.measureText('R').width;
-  const subSize = fontSize * 0.62;
-  ctx.font = `700 ${Math.round(subSize)}px ${COMIC_FONT_FAMILY}`;
-  const zw = ctx.measureText('0').width;
-  const totalW = rw + zw * 0.9;
-  const startX = cx - totalW / 2;
-
-  drawOrangeText(ctx, 'R', startX + rw / 2, cy, fontSize, 'center');
-  drawOrangeText(ctx, '0', startX + rw + zw * 0.4, cy + fontSize * 0.22, subSize, 'center');
+  drawOrangeSubscript(ctx, 'R', '0', cx, cy, fontSize);
 }
 
 /** Measure & draw orange "U_{R₀}" (R0 subscript, with 0 slightly lower) centered at (cx, cy) */
@@ -3609,50 +4105,119 @@ function drawPart2FrameInternal(
         const closeP = easeInOutCubic(
           clamp01((ext - EXT_P11_SWITCH_CLOSE_START) / (EXT_P11_SWITCH_CLOSE_END - EXT_P11_SWITCH_CLOSE_START)),
         );
-        const switchAngleRad = ((-35.7 * Math.PI) / 180) * (1 - closeP);
+        // Phase 11d step (1): quickly open switch, kill current, turn off bulb, return needle to zero before resistor leaves tray
+        const p11dOpenP =
+          ext >= EXT_P11D_START
+            ? easeInOutCubic(
+                clamp01((ext - EXT_P11D_START) / (EXT_P11D_OPEN_END - EXT_P11D_START)),
+              )
+            : 0;
+        const switchAngleRad = ((-35.7 * Math.PI) / 180) * (1 - closeP * (1 - p11dOpenP));
 
-        const flowActive = ext >= EXT_P11_SWITCH_CLOSE_END;
+        const flowActive = ext >= EXT_P11_SWITCH_CLOSE_END && ext < EXT_P11D_START + 0.06;
         const flowPhase = computeNewAmmFlowPhase(ext);
-        const flowBrightness = 0.58 + 0.42 * midP;
+        const flowBrightness = (0.58 + 0.42 * midP) * (1 - clamp01((ext - EXT_P11D_START) / 0.1));
 
         const initGlow =
           ext >= EXT_P11_SWITCH_CLOSE_END
             ? 0.14 * clamp01((ext - EXT_P11_SWITCH_CLOSE_END) / 0.25)
             : 0;
-        const bulbIntensity = Math.min(1, initGlow + 0.86 * midP);
+        const bulbIntensity = Math.min(1, initGlow + 0.86 * midP) * (1 - p11dOpenP);
 
         const initDeflect =
           ext >= EXT_P11_SWITCH_CLOSE_END
             ? 0.16 * easeOutCubic(clamp01((ext - EXT_P11_SWITCH_CLOSE_END) / 0.28))
             : 0;
-        const meterDeflectP = Math.min(1, initDeflect + 0.84 * midP);
+        const meterDeflectP = Math.min(1, initDeflect + 0.84 * midP) * (1 - p11dOpenP);
 
-        drawLiveAmmeterCircuitDiagram(
-          ctx,
-          assets.ammeterCircuitDiagram,
-          targetDiagCenterX,
-          targetDiagCenterY,
-          targetDrawW,
-          part2Config.backingMode,
-          p11NewAlpha,
-          sliderY,
-          switchAngleRad,
-          bulbIntensity,
-          meterDeflectP,
-          flowPhase,
-          flowActive,
-          flowBrightness,
-          timeSec,
-        );
+        const p11dSlideP =
+          ext >= EXT_P11D_SLIDE_START
+            ? easeInOutCubic(
+                clamp01((ext - EXT_P11D_SLIDE_START) / (EXT_P11D_SLIDE_END - EXT_P11D_SLIDE_START)),
+              )
+            : 0;
+        const p11dWiresAlpha =
+          ext >= EXT_P11D_WIRES_START
+            ? easeInOutCubic(
+                clamp01((ext - EXT_P11D_WIRES_START) / (EXT_P11D_WIRES_END - EXT_P11D_WIRES_START)),
+              )
+            : 0;
 
-        // Orange/yellow "I" pops above circuit diagram ammeter (enlarged +2 sizes to 76px, shifted up 1mm = 14px)
+        // Phase 11d step (2): after final parallel circuit settles, quickly close switch, light bulb, flow current, deflect both needles to mid
+        const p11dRecloseP =
+          ext >= EXT_P11D_RECLOSE_START
+            ? easeInOutCubic(
+                clamp01(
+                  (ext - EXT_P11D_RECLOSE_START) / (EXT_P11D_RECLOSE_END - EXT_P11D_RECLOSE_START),
+                ),
+              )
+            : 0;
+        const parSwitchAngleRad = ((-35.7 * Math.PI) / 180) * (1 - p11dRecloseP);
+        const parFlowActive = ext >= EXT_P11D_RECLOSE_END;
+        const parFlowPhase = parFlowActive ? (ext - EXT_P11D_RECLOSE_END) * 145 : 0;
+        const parFlowBrightness = parFlowActive
+          ? easeOutCubic(clamp01((ext - EXT_P11D_RECLOSE_END) / 0.22))
+          : 0;
+        const parBulbIntensity = parFlowActive
+          ? easeOutCubic(clamp01((ext - EXT_P11D_RECLOSE_END) / 0.3))
+          : 0;
+        const parDeflectP = parFlowActive
+          ? easeOutCubic(
+              clamp01((ext - EXT_P11D_RECLOSE_END) / (EXT_P11D_DEFLECT_END - EXT_P11D_RECLOSE_END)),
+            )
+          : 0;
+
+        const drawH = targetDrawW * (NEW_AMM_CIRCUIT_H / NEW_AMM_CIRCUIT_W);
+        const sf = targetDrawW / NEW_AMM_CIRCUIT_W;
+        const diagLeft = targetDiagCenterX - targetDrawW / 2;
+        const diagTop = targetDiagCenterY - drawH / 2;
+
+        if (ext < EXT_P11D_SLIDE_START) {
+          drawLiveAmmeterCircuitDiagram(
+            ctx,
+            assets.ammeterCircuitDiagram,
+            targetDiagCenterX,
+            targetDiagCenterY,
+            targetDrawW,
+            part2Config.backingMode,
+            p11NewAlpha,
+            sliderY,
+            switchAngleRad,
+            bulbIntensity,
+            meterDeflectP,
+            flowPhase,
+            flowActive,
+            flowBrightness,
+            timeSec,
+          );
+        } else {
+          drawParallelAmmTransitionDiagram(
+            ctx,
+            assets.ammeterCircuitDiagram,
+            assets.parallelAmmCircuitDiagram,
+            targetDiagCenterX,
+            targetDiagCenterY,
+            targetDrawW,
+            part2Config.backingMode,
+            p11NewAlpha,
+            sliderY,
+            (-35.7 * Math.PI) / 180,
+            timeSec,
+            p11dSlideP,
+            p11dWiresAlpha,
+            parSwitchAngleRad,
+            parBulbIntensity,
+            parDeflectP,
+            parFlowPhase,
+            parFlowActive,
+            parFlowBrightness,
+          );
+        }
+
+        // Orange/yellow "IL" (L uppercase subscript) pops above lower circuit ammeter and follows it down smoothly
         if (ext >= EXT_P11_I_IN_START) {
-          const drawH = targetDrawW * (NEW_AMM_CIRCUIT_H / NEW_AMM_CIRCUIT_W);
-          const sf = targetDrawW / NEW_AMM_CIRCUIT_W;
-          const diagLeft = targetDiagCenterX - targetDrawW / 2;
-          const diagTop = targetDiagCenterY - drawH / 2;
           const ammCx = diagLeft + (NEW_AMM_CIRCUIT_METER_SRC.x + NEW_AMM_CIRCUIT_METER_SRC.w / 2) * sf;
-          const ammTopY = diagTop + NEW_AMM_CIRCUIT_METER_SRC.y * sf;
+          const ammTopY = diagTop + (NEW_AMM_CIRCUIT_METER_SRC.y + NEW_PAR_BOT_AMM_SHIFT_Y * p11dSlideP) * sf;
 
           ctx.save();
           ctx.textBaseline = 'middle';
@@ -3662,8 +4227,16 @@ function drawPart2FrameInternal(
             iMetrics.actualBoundingBoxDescent && iMetrics.actualBoundingBoxDescent > 0
               ? iMetrics.actualBoundingBoxDescent
               : P11_LABEL_FONT_SIZE * 0.36;
+          const subSize = P11_LABEL_FONT_SIZE * 0.62;
+          ctx.font = `700 ${Math.round(subSize)}px ${COMIC_FONT_FAMILY}`;
+          const lMetrics = ctx.measureText('L');
+          const lDescent =
+            lMetrics.actualBoundingBoxDescent && lMetrics.actualBoundingBoxDescent > 0
+              ? lMetrics.actualBoundingBoxDescent
+              : subSize * 0.36;
           ctx.restore();
-          const ammLabelCy = ammTopY - iDescent - 8 - 14; // up 1mm (-14px)
+          const ilBottomDescent = Math.max(iDescent, P11_LABEL_FONT_SIZE * 0.22 + lDescent);
+          const ammLabelCy = ammTopY - ilBottomDescent - 8 - 14; // up 1mm (-14px)
 
           const iP = clamp01((ext - EXT_P11_I_IN_START) / (EXT_P11_I_IN_END - EXT_P11_I_IN_START));
           const iScale = Math.max(0.01, easeOutBack(iP));
@@ -3673,7 +4246,7 @@ function drawPart2FrameInternal(
           ctx.globalAlpha = iAlpha;
           ctx.translate(ammCx, ammLabelCy);
           ctx.scale(iScale, iScale);
-          drawOrangeText(ctx, 'I', 0, 0, P11_LABEL_FONT_SIZE, 'center');
+          drawOrangeSubscript(ctx, 'I', 'L', 0, 0, P11_LABEL_FONT_SIZE);
           ctx.restore();
         }
       }
@@ -3740,8 +4313,8 @@ function drawPart2FrameInternal(
           );
         }
 
-        // Ammeter (0.8x circuit diagram ammeter size) slides up from bottom into top slot
-        if (ext >= EXT_P10_SCROLL_START && isImageReady(assets.ammeter)) {
+        // Ammeter (0.8x circuit diagram ammeter size) slides up from bottom into top slot; leaves slot at 2:02s+ (Phase 11d)
+        if (ext >= EXT_P10_SCROLL_START && ext < EXT_P11D_AMM_FLY_START && isImageReady(assets.ammeter)) {
           const curAmmY = p10AmmSlotY + p10IncomingOffset;
           if (curAmmY - p10AmmH / 2 < TRAY.bottom + 24) {
             drawMeterSprite(
@@ -3756,8 +4329,8 @@ function drawPart2FrameInternal(
           }
         }
 
-        // Fixed resistor (same image & size as 36s tray) slides up beneath ammeter into upper slot
-        if (ext >= EXT_P10_SCROLL_START && isImageReady(assets.resistor)) {
+        // Fixed resistor (same image & size as 36s tray) slides up beneath ammeter into upper slot; leaves slot at 2:02s (Phase 11d)
+        if (ext >= EXT_P10_SCROLL_START && ext < EXT_P11D_RES_FLY_START && isImageReady(assets.resistor)) {
           const curResY = p10ResSlotY + p10IncomingOffset;
           if (curResY - p10ResH / 2 < TRAY.bottom + 24) {
             ctx.save();
@@ -3837,65 +4410,172 @@ function drawPart2FrameInternal(
       }
     }
 
-    // Phase 11c (96.20s+): tool tray ammeter & fixed resistor emphasis boxes reappear ->
-    // I & R0 pop in to their left -> move leftward into circuit center to form I · R0 -> U= appears on the left
+    // Phase 11c (104.00s+): tool tray ammeter & fixed resistor emphasis boxes reappear ->
+    // R0 (1:47s) & I0 (1:48s) pop in to their left -> converge at vertical midpoint to form U = I0 · R0 ->
+    // Phase 11d (2:02s+): emphasis fades out, resistor & ammeter fly sequentially into parallel branch, U = I0 · R0 moves above upper branch
     if (ext >= EXT_P11C_HL_START) {
       const p11cHlElapsed = ext - EXT_P11C_HL_START;
+      const p11dHlAlpha =
+        ext >= EXT_P11D_START
+          ? 1 -
+            easeInOutCubic(
+              clamp01((ext - EXT_P11D_START) / (EXT_P11D_HL_OUT_END - EXT_P11D_START)),
+            )
+          : 1;
       // (1) Tool tray ammeter & fixed resistor emphasis frames
-      drawFocusEmphasis(
-        ctx,
-        p10TrayCenterX - p10AmmW / 2 - 14,
-        p10AmmSlotY - p10AmmH / 2 - 12,
-        p10AmmW + 28,
-        p10AmmH + 24,
-        18,
-        p11cHlElapsed,
-      );
-      drawFocusEmphasis(
-        ctx,
-        p10TrayCenterX - p10ResW / 2 - 14,
-        p10ResSlotY - p10ResH / 2 - 20,
-        p10ResW + 28,
-        p10ResH + 40,
-        16,
-        p11cHlElapsed,
-      );
+      if (p11dHlAlpha > 0.004) {
+        ctx.save();
+        ctx.globalAlpha = p11dHlAlpha;
+        drawFocusEmphasis(
+          ctx,
+          p10TrayCenterX - p10AmmW / 2 - 14,
+          p10AmmSlotY - p10AmmH / 2 - 12,
+          p10AmmW + 28,
+          p10AmmH + 24,
+          18,
+          p11cHlElapsed,
+        );
+        drawFocusEmphasis(
+          ctx,
+          p10TrayCenterX - p10ResW / 2 - 14,
+          p10ResSlotY - p10ResH / 2 - 20,
+          p10ResW + 28,
+          p10ResH + 40,
+          16,
+          p11cHlElapsed,
+        );
+        ctx.restore();
+      }
 
-      // (2) I (left of ammeter box) & R0 (left of resistor box) -> (3) glide left to form U = I · R0
-      if (ext >= EXT_P11C_LABELS_START) {
+      // Phase 11d sequential fly-ins: (a) fixed resistor flies first, (b) ammeter flies second
+      const p11dDrawH = targetDrawW * (NEW_AMM_CIRCUIT_H / NEW_AMM_CIRCUIT_W);
+      const p11dSf = targetDrawW / NEW_AMM_CIRCUIT_W;
+      const p11dDiagLeft = targetDiagCenterX - targetDrawW / 2;
+      const p11dDiagTop = targetDiagCenterY - p11dDrawH / 2;
+      const p11dMorphFadeOut =
+        ext >= EXT_P11D_MORPH_START
+          ? 1 -
+            easeInOutCubic(
+              clamp01(
+                (ext - (EXT_P11D_MORPH_START + (EXT_P11D_MORPH_END - EXT_P11D_MORPH_START) * 0.55)) /
+                  ((EXT_P11D_MORPH_END - EXT_P11D_MORPH_START) * 0.45),
+              ),
+            )
+          : 1;
+
+      if (ext >= EXT_P11D_RES_FLY_START && p11dMorphFadeOut > 0.004 && isImageReady(assets.resistor)) {
+        const resFlyP = easeInOutCubic(
+          clamp01((ext - EXT_P11D_RES_FLY_START) / (EXT_P11D_RES_FLY_END - EXT_P11D_RES_FLY_START)),
+        );
+        const resTargetCx = p11dDiagLeft + (NEW_PAR_RES_SRC.x + NEW_PAR_RES_SRC.w / 2) * p11dSf;
+        const resTargetCy = p11dDiagTop + (NEW_PAR_RES_SRC.y + NEW_PAR_RES_SRC.h / 2) * p11dSf;
+        const resTargetW = NEW_PAR_RES_SRC.w * p11dSf;
+        const resScale = 1 + (resTargetW / p10ResW - 1) * resFlyP;
+        const arcY = -105 * Math.sin(resFlyP * Math.PI);
+        const rx = p10TrayCenterX + (resTargetCx - p10TrayCenterX) * resFlyP;
+        const ry = p10ResSlotY + (resTargetCy - p10ResSlotY) * resFlyP + arcY;
+
+        ctx.save();
+        try {
+          ctx.globalAlpha = resFlyP < 1 ? 1 : p11dMorphFadeOut;
+          ctx.translate(rx, ry);
+          ctx.scale(resScale, resScale);
+          ctx.shadowColor = 'rgba(12, 16, 28, 0.24)';
+          ctx.shadowBlur = 10;
+          ctx.shadowOffsetY = 5;
+          ctx.drawImage(assets.resistor, -p10ResW / 2, -p10ResH / 2, p10ResW, p10ResH);
+        } finally {
+          ctx.restore();
+        }
+      }
+
+      if (ext >= EXT_P11D_AMM_FLY_START && p11dMorphFadeOut > 0.004 && isImageReady(assets.ammeter)) {
+        const ammFlyP = easeInOutCubic(
+          clamp01((ext - EXT_P11D_AMM_FLY_START) / (EXT_P11D_AMM_FLY_END - EXT_P11D_AMM_FLY_START)),
+        );
+        const ammTargetCx = p11dDiagLeft + (NEW_PAR_TOP_AMM_SRC.x + NEW_PAR_TOP_AMM_SRC.w / 2) * p11dSf;
+        const ammTargetCy = p11dDiagTop + (NEW_PAR_TOP_AMM_SRC.y + NEW_PAR_TOP_AMM_SRC.h / 2) * p11dSf;
+        const ammTargetW = NEW_PAR_TOP_AMM_SRC.w * p11dSf;
+        const ammScale = 1 + (ammTargetW / p10AmmW - 1) * ammFlyP;
+        const arcY = -120 * Math.sin(ammFlyP * Math.PI);
+        const ax = p10TrayCenterX + (ammTargetCx - p10TrayCenterX) * ammFlyP;
+        const ay = p10AmmSlotY + (ammTargetCy - p10AmmSlotY) * ammFlyP + arcY;
+
+        ctx.save();
+        try {
+          ctx.globalAlpha = ammFlyP < 1 ? 1 : p11dMorphFadeOut;
+          ctx.translate(ax, ay);
+          ctx.scale(ammScale, ammScale);
+          drawMeterSprite(ctx, assets.ammeter, 0, 0, p10AmmW, p10AmmH, 'A');
+        } finally {
+          ctx.restore();
+        }
+      }
+
+      // (2) R0 pops in at 1:47s (left of resistor box), I0 pops in at 1:48s (left of ammeter box) ->
+      // (3) animate at their vertical midpoint beside the tool tray to form U = I0 · R0 ->
+      // (4) at 2:02s+ (Phase 11d), move U = I0 · R0 smoothly above the parallel resistor & upper ammeter (1mm = 14px clearance)
+      if (ext >= EXT_P11C_R0_START) {
         const fs = P11_LABEL_FONT_SIZE;
         ctx.save();
         ctx.font = `700 ${fs}px ${COMIC_FONT_FAMILY}`;
         const uW = ctx.measureText('U').width;
         const eqW = ctx.measureText('=').width;
-        const iW = ctx.measureText('I').width;
         const dotW = ctx.measureText('·').width;
+        const i0W = measureBaseSubWidth(ctx, 'I', '0', fs);
         const r0W = measureR0Width(ctx, fs);
+        const subSize = Math.round(fs * 0.62);
+        ctx.font = `700 ${subSize}px ${COMIC_FONT_FAMILY}`;
+        const sub0Metrics = ctx.measureText('0');
+        const sub0Descent =
+          sub0Metrics.actualBoundingBoxDescent && sub0Metrics.actualBoundingBoxDescent > 0
+            ? sub0Metrics.actualBoundingBoxDescent
+            : subSize * 0.36;
         ctx.restore();
+        const formulaBottomDescent = fs * 0.22 + sub0Descent;
 
         const gapUEq = 14;
         const gapEqI = 18;
         const gapDot = 14;
-        const totalFormulaW = uW + gapUEq + eqW + gapEqI + iW + gapDot + dotW + gapDot + r0W;
+        const totalFormulaW = uW + gapUEq + eqW + gapEqI + i0W + gapDot + dotW + gapDot + r0W;
 
-        // Centered neatly in the open interior of the circuit diagram (x: 47..587, y: 740..960)
-        const formulaCx = 317;
-        const formulaCy = 840;
-        const startX = formulaCx - totalFormulaW / 2;
+        // (1) I0 starts 2mm (-28px) higher above its ammeter row; (2) U = I0 · R0 aligns level with I0
+        const rightEdgeX = TRAY.left - 8;
+        const startColCx = rightEdgeX - Math.max(r0W, i0W) / 2;
+        const i0StartY = p10AmmSlotY - 28;
+        const restFormulaCy = i0StartY;
+        const restStartX = rightEdgeX - totalFormulaW;
+        const restFormulaCx = restStartX + totalFormulaW / 2;
+
+        // Target position above parallel-branch fixed resistor + upper ammeter (shifted up an extra 1mm = -14px)
+        const upperSpanLeft = p11dDiagLeft + NEW_PAR_RES_SRC.x * p11dSf;
+        const upperSpanRight = p11dDiagLeft + (NEW_PAR_TOP_AMM_SRC.x + NEW_PAR_TOP_AMM_SRC.w) * p11dSf;
+        const upperContourTopY = p11dDiagTop + NEW_PAR_TOP_AMM_SRC.y * p11dSf;
+        const targetFormulaCx = (upperSpanLeft + upperSpanRight) / 2;
+        const targetFormulaCy = upperContourTopY - 14 - 14 - formulaBottomDescent;
+
+        const formulaMoveP =
+          ext >= EXT_P11D_FORMULA_MOVE_START
+            ? easeInOutCubic(
+                clamp01(
+                  (ext - EXT_P11D_FORMULA_MOVE_START) /
+                    (EXT_P11D_FORMULA_MOVE_END - EXT_P11D_FORMULA_MOVE_START),
+                ),
+              )
+            : 0;
+        const formulaDx = (targetFormulaCx - restFormulaCx) * formulaMoveP;
+        const formulaCy = restFormulaCy + (targetFormulaCy - restFormulaCy) * formulaMoveP;
+
+        const startX = restStartX + formulaDx;
         const uCx = startX + uW / 2;
         const eqCx = startX + uW + gapUEq + eqW / 2;
-        const iTargetCx = startX + uW + gapUEq + eqW + gapEqI + iW / 2;
-        const dotCx = iTargetCx + iW / 2 + gapDot + dotW / 2;
+        const iTargetCx = startX + uW + gapUEq + eqW + gapEqI + i0W / 2;
+        const dotCx = iTargetCx + i0W / 2 + gapDot + dotW / 2;
         const r0TargetCx = dotCx + dotW / 2 + gapDot + r0W / 2;
 
-        // Starting column cleanly to the left of the tool tray border (788) & emphasis boxes (816/825)
-        const startColCx = TRAY.left - 8 - r0W / 2;
-
-        const lblP = clamp01(
-          (ext - EXT_P11C_LABELS_START) / (EXT_P11C_LABELS_END - EXT_P11C_LABELS_START),
-        );
-        const lblScale = ext < EXT_P11C_MOVE_START ? Math.max(0.01, easeOutBack(lblP)) : 1;
-        const lblAlpha = clamp01(lblP * 1.8);
+        const r0P = clamp01((ext - EXT_P11C_R0_START) / (EXT_P11C_R0_END - EXT_P11C_R0_START));
+        const r0Scale = ext < EXT_P11C_MOVE_START ? Math.max(0.01, easeOutBack(r0P)) : 1;
+        const r0Alpha = clamp01(r0P * 1.8);
 
         const moveP =
           ext >= EXT_P11C_MOVE_START
@@ -3904,28 +4584,38 @@ function drawPart2FrameInternal(
               )
             : 0;
 
-        const iCurX = startColCx + (iTargetCx - startColCx) * moveP;
-        const iCurY = p10AmmSlotY + (formulaCy - p10AmmSlotY) * moveP;
-        const r0CurX = startColCx + (r0TargetCx - startColCx) * moveP;
-        const r0CurY = p10ResSlotY + (formulaCy - p10ResSlotY) * moveP;
-
-        // Draw I
-        ctx.save();
-        ctx.globalAlpha = lblAlpha;
-        ctx.translate(iCurX, iCurY);
-        ctx.scale(lblScale, lblScale);
-        drawOrangeText(ctx, 'I', 0, 0, fs, 'center');
-        ctx.restore();
+        const r0CurX =
+          formulaMoveP > 0 ? r0TargetCx : startColCx + (r0TargetCx - startColCx) * moveP;
+        const r0CurY =
+          formulaMoveP > 0 ? formulaCy : p10ResSlotY + (restFormulaCy - p10ResSlotY) * moveP;
 
         // Draw R0 (0 as subscript)
         ctx.save();
-        ctx.globalAlpha = lblAlpha;
+        ctx.globalAlpha = r0Alpha;
         ctx.translate(r0CurX, r0CurY);
-        ctx.scale(lblScale, lblScale);
+        ctx.scale(r0Scale, r0Scale);
         drawOrangeR0(ctx, 0, 0, fs);
         ctx.restore();
 
-        // Draw "·" between I and R0
+        // Draw I0 (0 as subscript, pops in at 1:48s)
+        if (ext >= EXT_P11C_I_START) {
+          const iP = clamp01((ext - EXT_P11C_I_START) / (EXT_P11C_I_END - EXT_P11C_I_START));
+          const iScale = ext < EXT_P11C_MOVE_START ? Math.max(0.01, easeOutBack(iP)) : 1;
+          const iAlpha = clamp01(iP * 1.8);
+          const iCurX =
+            formulaMoveP > 0 ? iTargetCx : startColCx + (iTargetCx - startColCx) * moveP;
+          const iCurY =
+            formulaMoveP > 0 ? formulaCy : i0StartY + (restFormulaCy - i0StartY) * moveP;
+
+          ctx.save();
+          ctx.globalAlpha = iAlpha;
+          ctx.translate(iCurX, iCurY);
+          ctx.scale(iScale, iScale);
+          drawOrangeSubscript(ctx, 'I', '0', 0, 0, fs);
+          ctx.restore();
+        }
+
+        // Draw "·" between I0 and R0
         if (ext >= EXT_P11C_DOT_START) {
           const dotP = clamp01(
             (ext - EXT_P11C_DOT_START) / (EXT_P11C_DOT_END - EXT_P11C_DOT_START),
@@ -3939,7 +4629,7 @@ function drawPart2FrameInternal(
           ctx.restore();
         }
 
-        // Draw "U =" to the left of I · R0
+        // Draw "U =" to the left of I0 · R0
         if (ext >= EXT_P11C_UEQ_START) {
           const ueqP = clamp01(
             (ext - EXT_P11C_UEQ_START) / (EXT_P11C_UEQ_END - EXT_P11C_UEQ_START),
@@ -5158,7 +5848,7 @@ export async function exportPart2Video(
   let hasAudioTrack = false;
   const combinedTracks: MediaStreamTrack[] = [...canvasStream.getVideoTracks()];
 
-  // Attempt to load & mux all six voiceover WAV tracks (2.0s, 16.0s, 32.0s, 59.0s, 79.0s, 90.0s) plus the chime
+  // Attempt to load & mux all eight voiceover WAV tracks (2.0s, 16.0s, 32.0s, 59.0s, 79.0s, 90.0s, 104.0s, 114.5s) plus the chime
   try {
     const AudioCtxCtor =
       window.AudioContext ||
@@ -5171,6 +5861,8 @@ export async function exportPart2Video(
         { url: PART2_VOICEOVER4_URL, startSec: PART2_VOICEOVER4_START_SEC },
         { url: PART2_VOICEOVER5_URL, startSec: PART2_VOICEOVER5_START_SEC },
         { url: PART2_VOICEOVER6_URL, startSec: PART2_VOICEOVER6_START_SEC },
+        { url: PART2_VOICEOVER7_URL, startSec: PART2_VOICEOVER7_START_SEC },
+        { url: PART2_VOICEOVER8_URL, startSec: PART2_VOICEOVER8_START_SEC },
         { url: PART2_DING_URL, startSec: PART2_DING_START_SEC },
       ].filter((s) => s.startSec < duration);
 

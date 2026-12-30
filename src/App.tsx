@@ -16,6 +16,7 @@ import {
   PART2_DIAGRAM_URL,
   PART2_DUAL_VOLT_DIAGRAM_URL,
   PART2_LAST_FRAME_URL,
+  PART2_PARALLEL_AMM_CIRCUIT_URL,
   PART2_POINTER_HAND_URL,
   PART2_RESISTOR_URL,
   PART2_SKETCH_CUTOUT_URL,
@@ -80,6 +81,7 @@ export default function App() {
     sketchCutout: null,
     dualVoltDiagram: null,
     ammeterCircuitDiagram: null,
+    parallelAmmCircuitDiagram: null,
     pointerHand: null,
     switchImg: null,
   });
@@ -116,6 +118,7 @@ export default function App() {
       ['sketchCutout', PART2_SKETCH_CUTOUT_URL],
       ['dualVoltDiagram', PART2_DUAL_VOLT_DIAGRAM_URL],
       ['ammeterCircuitDiagram', PART2_AMMETER_CIRCUIT_URL],
+      ['parallelAmmCircuitDiagram', PART2_PARALLEL_AMM_CIRCUIT_URL],
       ['pointerHand', PART2_POINTER_HAND_URL],
       ['switchImg', PART2_SWITCH_URL],
     ];
@@ -141,6 +144,7 @@ export default function App() {
         sketchCutout: null,
         dualVoltDiagram: null,
         ammeterCircuitDiagram: null,
+        parallelAmmCircuitDiagram: null,
         pointerHand: null,
         switchImg: null,
       };
@@ -234,7 +238,7 @@ export default function App() {
         }
         if (delta !== 0) {
           const adjusted = Math.round((prev.durationSec + delta) * 4) / 4;
-          next.durationSec = Math.max(7.5, Math.min(120.0, adjusted));
+          next.durationSec = Math.max(7.5, Math.min(160.0, adjusted));
         }
       }
       return next;
