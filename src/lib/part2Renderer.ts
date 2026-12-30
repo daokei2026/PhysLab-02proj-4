@@ -53,6 +53,8 @@ export const PART2_VOICEOVER7_URL = '/assets/aistudio/part2-voiceover-v7.wav?v=1
 export const PART2_VOICEOVER7_START_SEC = 104.0;
 export const PART2_VOICEOVER8_URL = '/assets/aistudio/part2-voiceover-v8.wav?v=2';
 export const PART2_VOICEOVER8_START_SEC = 114.0;
+export const PART2_VOICEOVER9_URL = '/assets/aistudio/part2-voiceover-v9.wav?v=1';
+export const PART2_VOICEOVER9_START_SEC = 131.0; // 2:11s
 export const PART2_DUAL_VOLT_DIAGRAM_URL = '/assets/aistudio/__________.drawio-8_0f8f53e9.png';
 export const PART2_AMMETER_CIRCUIT_URL = '/assets/aistudio/__________.drawio-5_959245d9.png?v=3';
 export const PART2_PARALLEL_AMM_CIRCUIT_URL = '/assets/aistudio/__________.drawio-8_fe25ef6b.png';
@@ -104,7 +106,7 @@ export interface Part2Config {
 }
 
 export const DEFAULT_PART2_CONFIG: Part2Config = {
-  durationSec: 141.5,
+  durationSec: 152.0,
   transitionDurationSec: PART2_DEFAULT_TRANSITION_SEC,
   centerHoldDurationSec: PART2_DEFAULT_CENTER_HOLD_SEC,
   diagramScale: 0.63,
@@ -6444,7 +6446,7 @@ export async function exportPart2Video(
   let hasAudioTrack = false;
   const combinedTracks: MediaStreamTrack[] = [...canvasStream.getVideoTracks()];
 
-  // Attempt to load & mux all eight voiceover WAV tracks (2.0s, 16.0s, 32.0s, 59.0s, 79.0s, 90.0s, 104.0s, 114.5s) plus the chime
+  // Attempt to load & mux all nine voiceover WAV tracks plus both confirmation chimes
   try {
     const AudioCtxCtor =
       window.AudioContext ||
@@ -6459,7 +6461,9 @@ export async function exportPart2Video(
         { url: PART2_VOICEOVER6_URL, startSec: PART2_VOICEOVER6_START_SEC },
         { url: PART2_VOICEOVER7_URL, startSec: PART2_VOICEOVER7_START_SEC },
         { url: PART2_VOICEOVER8_URL, startSec: PART2_VOICEOVER8_START_SEC },
+        { url: PART2_VOICEOVER9_URL, startSec: PART2_VOICEOVER9_START_SEC },
         { url: PART2_DING_URL, startSec: PART2_DING_START_SEC },
+        { url: PART2_DING2_URL, startSec: PART2_DING2_START_SEC },
       ].filter((s) => s.startSec < duration);
 
       const loaded: { arrayBuf: ArrayBuffer; startSec: number }[] = [];
