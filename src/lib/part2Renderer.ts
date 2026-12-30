@@ -102,7 +102,7 @@ export interface Part2Config {
 }
 
 export const DEFAULT_PART2_CONFIG: Part2Config = {
-  durationSec: 132.5,
+  durationSec: 139.0,
   transitionDurationSec: PART2_DEFAULT_TRANSITION_SEC,
   centerHoldDurationSec: PART2_DEFAULT_CENTER_HOLD_SEC,
   diagramScale: 0.63,
@@ -271,16 +271,27 @@ const EXT_P11D_RECLOSE_END = 108.15; // current flows along both branches, bulb 
 const EXT_P11D_DEFLECT_END = 108.5;
 const EXT_P11D_FORMULA_MOVE_START = 107.45; // U = I0 · R0 moves above resistor & upper ammeter (2mm clearance)
 const EXT_P11D_FORMULA_MOVE_END = 108.5;
-// Phase 11e (127.00s / 2:07): U=I0·R0 becomes borderless yellow oval with red text + 2 white lead lines ending in dots at branch junctions
+// Phase 11e (127.00s / 2:07): U=I0·R0 becomes borderless yellow capsule with red text + 2 white lead lines from end midpoints ending in dots at branch junctions
 const EXT_P11E_OVAL_START = 110.8; // 127.00s (2:07)
-const EXT_P11E_OVAL_END = 111.35; // yellow oval & red text transition completes
-const EXT_P11E_LEAD_START = 111.15; // white lead lines extend from oval left/right tips to branch junctions
+const EXT_P11E_OVAL_END = 111.35; // yellow capsule & red text transition completes
+const EXT_P11E_LEAD_START = 111.15; // white lead lines extend from capsule left/right midpoints to branch junctions
 const EXT_P11E_LEAD_END = 111.85;
 const EXT_P11E_DOT_START = 111.75; // white junction dots pop in at endpoints
 const EXT_P11E_DOT_END = 112.05;
-// Phase 11f (130.00s / 2:10): oval + lead lines move below bulb branch while dots slide down both side wires to bulb left & ammeter right
+// Phase 11f (130.00s / 2:10): capsule + lead lines move below bulb branch while dots slide down both side wires to bulb left & ammeter right
 const EXT_P11F_DROP_START = 113.8; // 130.00s (2:10)
 const EXT_P11F_DROP_END = 114.95; // 131.15s
+// Phase 12 (131.80s -> 139.00s): white Pe=Ue·I (+3 sizes) at bottom center -> I0·R0 replaces Ue (capsule vanishes) -> IL replaces I -> scale emphasis pulse (no box)
+const P12_FORMULA_FONT_SIZE = 94; // +3 sizes larger than P11_LABEL_FONT_SIZE (69px)
+const EXT_P12_FORMULA_IN_START = 115.6; // 131.80s: Pe = Ue · I appears in bottom center blank area
+const EXT_P12_FORMULA_IN_END = 116.25; // 132.45s
+const EXT_P12_SUB_UE_START = 117.0; // 133.20s: I0 · R0 flies down to replace Ue; capsule, U= & lead lines vanish
+const EXT_P12_CAPSULE_OUT_END = 117.45; // 133.65s: capsule box & lead lines completely gone
+const EXT_P12_SUB_UE_END = 118.15; // 134.35s: I0 · R0 settled in place of Ue
+const EXT_P12_SUB_I_START = 118.75; // 134.95s: IL flies from circuit down to replace I
+const EXT_P12_SUB_I_END = 119.85; // 136.05s: IL settled in place of I -> Pe = I0 · R0 · IL
+const EXT_P12_EMPHASIS_START = 120.3; // 136.50s: whole bottom formula zoom-in/zoom-out emphasis (no rounded box)
+const EXT_P12_EMPHASIS_DUR = 0.85; // 137.35s
 const NEW_PAR_AMM_CIRCUIT_W = 464;
 const NEW_PAR_AMM_CIRCUIT_H = 588;
 const NEW_PAR_TOP_AMM_SRC = { x: 204, y: 290, w: 116, h: 108 };
@@ -372,8 +383,12 @@ export function getPart2Cues(config: Part2Config): Part2Cue[] {
       { time: r(ext0 + EXT_P11C_UEQ_END + 0.1), label: `${(ext0 + EXT_P11C_MOVE_START).toFixed(1)}s U=I0·R0` },
       { time: r(ext0 + EXT_P11D_MORPH_END + 0.1), label: `${(ext0 + EXT_P11D_START).toFixed(1)}s 并联支路飞入` },
       { time: r(ext0 + EXT_P11D_FORMULA_MOVE_END + 0.1), label: `${(ext0 + EXT_P11D_FORMULA_MOVE_START).toFixed(1)}s 公式移至上方` },
-      { time: r(ext0 + EXT_P11E_DOT_END + 0.1), label: `${(ext0 + EXT_P11E_OVAL_START).toFixed(1)}s 椭圆框与引线` },
+      { time: r(ext0 + EXT_P11E_DOT_END + 0.1), label: `${(ext0 + EXT_P11E_OVAL_START).toFixed(1)}s 胶囊框与引线` },
       { time: r(ext0 + EXT_P11F_DROP_END + 0.1), label: `${(ext0 + EXT_P11F_DROP_START).toFixed(1)}s 移至灯泡下方` },
+      { time: r(ext0 + EXT_P12_FORMULA_IN_END + 0.1), label: `${(ext0 + EXT_P12_FORMULA_IN_START).toFixed(1)}s Pe=Ue·I出现` },
+      { time: r(ext0 + EXT_P12_SUB_UE_END + 0.1), label: `${(ext0 + EXT_P12_SUB_UE_START).toFixed(1)}s I0·R0替换Ue` },
+      { time: r(ext0 + EXT_P12_SUB_I_END + 0.1), label: `${(ext0 + EXT_P12_SUB_I_START).toFixed(1)}s IL替换I` },
+      { time: r(ext0 + EXT_P12_EMPHASIS_START + 0.25), label: `${(ext0 + EXT_P12_EMPHASIS_START).toFixed(1)}s 结论强调` },
     ];
   }
   const D = Math.max(0.5, config.transitionDurationSec);
@@ -420,8 +435,12 @@ export function getPart2Cues(config: Part2Config): Part2Cue[] {
     { time: r(ext0 + EXT_P11C_UEQ_END + 0.1), label: `${(ext0 + EXT_P11C_MOVE_START).toFixed(1)}s U=I0·R0` },
     { time: r(ext0 + EXT_P11D_MORPH_END + 0.1), label: `${(ext0 + EXT_P11D_START).toFixed(1)}s 并联支路飞入` },
     { time: r(ext0 + EXT_P11D_FORMULA_MOVE_END + 0.1), label: `${(ext0 + EXT_P11D_FORMULA_MOVE_START).toFixed(1)}s 公式移至上方` },
-    { time: r(ext0 + EXT_P11E_DOT_END + 0.1), label: `${(ext0 + EXT_P11E_OVAL_START).toFixed(1)}s 椭圆框与引线` },
+    { time: r(ext0 + EXT_P11E_DOT_END + 0.1), label: `${(ext0 + EXT_P11E_OVAL_START).toFixed(1)}s 胶囊框与引线` },
     { time: r(ext0 + EXT_P11F_DROP_END + 0.1), label: `${(ext0 + EXT_P11F_DROP_START).toFixed(1)}s 移至灯泡下方` },
+    { time: r(ext0 + EXT_P12_FORMULA_IN_END + 0.1), label: `${(ext0 + EXT_P12_FORMULA_IN_START).toFixed(1)}s Pe=Ue·I出现` },
+    { time: r(ext0 + EXT_P12_SUB_UE_END + 0.1), label: `${(ext0 + EXT_P12_SUB_UE_START).toFixed(1)}s I0·R0替换Ue` },
+    { time: r(ext0 + EXT_P12_SUB_I_END + 0.1), label: `${(ext0 + EXT_P12_SUB_I_START).toFixed(1)}s IL替换I` },
+    { time: r(ext0 + EXT_P12_EMPHASIS_START + 0.25), label: `${(ext0 + EXT_P12_EMPHASIS_START).toFixed(1)}s 结论强调` },
   ];
 }
 
@@ -4061,6 +4080,9 @@ function drawPart2FrameInternal(
             clamp01((ext - EXT_P11_OLD_OUT_START) / (EXT_P11_OLD_OUT_END - EXT_P11_OLD_OUT_START)),
           )
         : 1;
+    let p11ILStartCx = 0;
+    let p11ILStartCy = 0;
+    let p11ILReady = false;
     const p11NewAlpha =
       ext >= EXT_P11_NEW_IN_START
         ? easeOutCubic(
@@ -4232,7 +4254,8 @@ function drawPart2FrameInternal(
           );
         }
 
-        // Orange/yellow "IL" (L uppercase subscript) pops above lower circuit ammeter and follows it down smoothly
+        // Orange/yellow "IL" (L uppercase subscript) pops above lower circuit ammeter and follows it down smoothly;
+        // once Phase 12 Step 3 begins (EXT_P12_SUB_I_START), it lifts off and flies down to replace "I" in the bottom formula
         if (ext >= EXT_P11_I_IN_START) {
           const ammCx = diagLeft + (NEW_AMM_CIRCUIT_METER_SRC.x + NEW_AMM_CIRCUIT_METER_SRC.w / 2) * sf;
           const ammTopY = diagTop + (NEW_AMM_CIRCUIT_METER_SRC.y + NEW_PAR_BOT_AMM_SHIFT_Y * p11dSlideP) * sf;
@@ -4256,16 +4279,22 @@ function drawPart2FrameInternal(
           const ilBottomDescent = Math.max(iDescent, P11_LABEL_FONT_SIZE * 0.22 + lDescent);
           const ammLabelCy = ammTopY - ilBottomDescent - 8 - 14; // up 1mm (-14px)
 
-          const iP = clamp01((ext - EXT_P11_I_IN_START) / (EXT_P11_I_IN_END - EXT_P11_I_IN_START));
-          const iScale = Math.max(0.01, easeOutBack(iP));
-          const iAlpha = clamp01(iP * 1.8);
+          p11ILStartCx = ammCx;
+          p11ILStartCy = ammLabelCy;
+          p11ILReady = true;
 
-          ctx.save();
-          ctx.globalAlpha = iAlpha;
-          ctx.translate(ammCx, ammLabelCy);
-          ctx.scale(iScale, iScale);
-          drawOrangeSubscript(ctx, 'I', 'L', 0, 0, P11_LABEL_FONT_SIZE);
-          ctx.restore();
+          if (ext < EXT_P12_SUB_I_START) {
+            const iP = clamp01((ext - EXT_P11_I_IN_START) / (EXT_P11_I_IN_END - EXT_P11_I_IN_START));
+            const iScale = Math.max(0.01, easeOutBack(iP));
+            const iAlpha = clamp01(iP * 1.8);
+
+            ctx.save();
+            ctx.globalAlpha = iAlpha;
+            ctx.translate(ammCx, ammLabelCy);
+            ctx.scale(iScale, iScale);
+            drawOrangeSubscript(ctx, 'I', 'L', 0, 0, P11_LABEL_FONT_SIZE);
+            ctx.restore();
+          }
         }
       }
     }
@@ -4574,15 +4603,15 @@ function drawPart2FrameInternal(
 
         const leftMainWireX = p11dDiagLeft + 2.5 * p11dSf;
         const rightMainWireX = p11dDiagLeft + 388.5 * p11dSf;
-        const ovalRx = Math.min(totalFormulaW / 2 + 56, (rightMainWireX - leftMainWireX) / 2 - 28);
-        const ovalRy = fs * 0.74; // matches reference textH / ovalH ≈ 0.49
-        const ovalYOffset = fs * 0.06;
+        const capsuleRx = Math.min(totalFormulaW / 2 + 48, (rightMainWireX - leftMainWireX) / 2 - 34);
+        const capsuleRy = fs * 0.68; // balanced capsule (stadium/pill) height around 69px text
+        const capsuleYOffset = fs * 0.06;
 
         // Phase 11f (2:10s): lower target cleanly beneath bulb + lower ammeter branch
         const lowerBranchBotY =
           p11dDiagTop + (NEW_PAR_BOT_AMM_SRC.y + NEW_PAR_BOT_AMM_SRC.h) * p11dSf;
-        const lowerOvalCy = lowerBranchBotY + 34 + ovalRy;
-        const lowerFormulaCy = lowerOvalCy - ovalYOffset;
+        const lowerCapsuleCy = lowerBranchBotY + 34 + capsuleRy;
+        const lowerFormulaCy = lowerCapsuleCy - capsuleYOffset;
 
         const formulaMoveP =
           ext >= EXT_P11D_FORMULA_MOVE_START
@@ -4615,37 +4644,35 @@ function drawPart2FrameInternal(
                 clamp01((ext - EXT_P11F_DROP_START) / (EXT_P11F_DROP_END - EXT_P11F_DROP_START)),
               )
             : 0;
+        // Phase 12 Step 2: yellow capsule, U=, and white lead lines fade out cleanly as I0 · R0 flies down to replace Ue
+        const capsuleFadeOut =
+          ext >= EXT_P12_SUB_UE_START
+            ? 1 -
+              easeInOutCubic(
+                clamp01(
+                  (ext - EXT_P12_SUB_UE_START) / (EXT_P12_CAPSULE_OUT_END - EXT_P12_SUB_UE_START),
+                ),
+              )
+            : 1;
 
         const formulaDx = (targetFormulaCx - restFormulaCx) * formulaMoveP;
         const upperOrRestCy = restFormulaCy + (targetFormulaCy - restFormulaCy) * formulaMoveP;
         const formulaCy = upperOrRestCy + (lowerFormulaCy - upperOrRestCy) * dropP;
         const formulaCx = restFormulaCx + formulaDx;
-        const ovalCy = formulaCy + ovalYOffset;
+        const capsuleCy = formulaCy + capsuleYOffset;
 
-        // Phase 11e & 11f: curved white lead lines + terminal dots + reference-matched yellow oval backdrop
-        if (ovalP > 0.004) {
-          const ovalScale = 0.86 + 0.14 * easeOutBack(ovalP);
-          const curRx = ovalRx * ovalScale;
-          const curRy = ovalRy * ovalScale;
+        // Phase 11e & 11f: curved white lead lines from capsule end midpoints + terminal dots + golden-yellow capsule backdrop
+        if (ovalP > 0.004 && capsuleFadeOut > 0.004) {
+          const capsuleScale = (0.86 + 0.14 * easeOutBack(ovalP)) * (0.9 + 0.1 * capsuleFadeOut);
+          const curRx = capsuleRx * capsuleScale;
+          const curRy = capsuleRy * capsuleScale;
 
           if (leadP > 0.004) {
-            // Move both oval attachment points 3mm (42px) inward along the lower half edge of the ellipse
-            let arcLen = 0;
-            let anchorTheta = 0;
-            const thetaStep = 0.01;
-            const targetArcPx = 42;
-            while (arcLen < targetArcPx && anchorTheta < Math.PI * 0.48) {
-              const ddx = -curRx * Math.sin(anchorTheta) * thetaStep;
-              const ddy = curRy * Math.cos(anchorTheta) * thetaStep;
-              arcLen += Math.hypot(ddx, ddy);
-              anchorTheta += thetaStep;
-            }
-            const anchorDx = curRx * Math.cos(anchorTheta);
-            const anchorDy = curRy * Math.sin(anchorTheta);
-            const leftStartX = formulaCx - anchorDx;
-            const leftStartY = ovalCy + anchorDy;
-            const rightStartX = formulaCx + anchorDx;
-            const rightStartY = ovalCy + anchorDy;
+            // Attach lead lines directly to the left and right end midpoints of the capsule box
+            const leftStartX = formulaCx - curRx;
+            const leftStartY = capsuleCy;
+            const rightStartX = formulaCx + curRx;
+            const rightStartY = capsuleCy;
 
             // Both start (2:07s) and end (2:10s) wire junctions shifted 3mm (42px canvas) inward along horizontal branch wires,
             // gliding along the exact circuit wire polylines during the downward drop
@@ -4698,12 +4725,12 @@ function drawPart2FrameInternal(
             const rightEndX = p11dDiagLeft + rightDotSrcX * p11dSf;
             const rightEndY = p11dDiagTop + rightDotSrcY * p11dSf;
 
-            // Graceful outward-bowing quadratic Bezier curves clearing the oval and circuit components
-            const cpOutX = 10 + 14 * dropP;
+            // Graceful outward-bowing quadratic Bezier curves departing cleanly from left/right capsule midpoints
+            const cpOutX = 18;
             const leftCpX = leftEndX - cpOutX;
-            const leftCpY = leftStartY + (leftEndY - leftStartY) * 0.14 * (1 - dropP) + 6 * dropP;
+            const leftCpY = leftStartY + (leftEndY - leftStartY) * 0.14;
             const rightCpX = rightEndX + cpOutX;
-            const rightCpY = rightStartY + (rightEndY - rightStartY) * 0.14 * (1 - dropP) + 6 * dropP;
+            const rightCpY = rightStartY + (rightEndY - rightStartY) * 0.14;
 
             // Exact progressive De Casteljau subdivision from t = 0 to t = leadP
             const lQ0x = leftStartX + (leftCpX - leftStartX) * leadP;
@@ -4721,6 +4748,7 @@ function drawPart2FrameInternal(
             const rBy = rQ0y + (rQ1y - rQ0y) * leadP;
 
             ctx.save();
+            ctx.globalAlpha = capsuleFadeOut;
             ctx.lineCap = 'round';
             ctx.lineJoin = 'round';
             ctx.strokeStyle = '#FFFFFF';
@@ -4753,15 +4781,18 @@ function drawPart2FrameInternal(
             ctx.restore();
           }
 
-          // Borderless golden-yellow oval text box matching reference image (#FFD800 with soft blueprint shadow)
+          // Borderless golden-yellow capsule (stadium/pill) text box (#FFD800 with soft blueprint shadow)
           ctx.save();
-          ctx.globalAlpha = ovalP;
+          ctx.globalAlpha = ovalP * capsuleFadeOut;
           ctx.shadowColor = 'rgba(4, 24, 64, 0.52)';
           ctx.shadowBlur = 10;
           ctx.shadowOffsetY = 4;
           ctx.fillStyle = '#FFD800';
+          const straightHalfW = Math.max(0, curRx - curRy);
           ctx.beginPath();
-          ctx.ellipse(formulaCx, ovalCy, curRx, curRy, 0, 0, Math.PI * 2);
+          ctx.arc(formulaCx + straightHalfW, capsuleCy, curRy, -Math.PI / 2, Math.PI / 2);
+          ctx.arc(formulaCx - straightHalfW, capsuleCy, curRy, Math.PI / 2, (Math.PI * 3) / 2);
+          ctx.closePath();
           ctx.fill();
           ctx.restore();
         }
@@ -4793,7 +4824,7 @@ function drawPart2FrameInternal(
         const savedShadowAlpha = activeFormulaShadowAlpha;
         if (ovalP > 0.004) {
           const baseRgb = part2Config.letterColorMode === 'white' ? [255, 255, 255] : [255, 212, 0];
-          const redRgb = [215, 28, 1]; // matches reference #D71C01 red text on #FFD800 oval
+          const redRgb = [215, 28, 1]; // matches reference #D71C01 red text on #FFD800 capsule
           const cr = Math.round(baseRgb[0] + (redRgb[0] - baseRgb[0]) * ovalP);
           const cg = Math.round(baseRgb[1] + (redRgb[1] - baseRgb[1]) * ovalP);
           const cb = Math.round(baseRgb[2] + (redRgb[2] - baseRgb[2]) * ovalP);
@@ -4802,54 +4833,57 @@ function drawPart2FrameInternal(
         }
 
         try {
-          // Draw R0 (0 as subscript)
-          ctx.save();
-          ctx.globalAlpha = r0Alpha;
-          ctx.translate(r0CurX, r0CurY);
-          ctx.scale(r0Scale, r0Scale);
-          drawOrangeR0(ctx, 0, 0, fs);
-          ctx.restore();
-
-          // Draw I0 (0 as subscript, pops in at 1:48s)
-          if (ext >= EXT_P11C_I_START) {
-            const iP = clamp01((ext - EXT_P11C_I_START) / (EXT_P11C_I_END - EXT_P11C_I_START));
-            const iScale = ext < EXT_P11C_MOVE_START ? Math.max(0.01, easeOutBack(iP)) : 1;
-            const iAlpha = clamp01(iP * 1.8);
-            const iCurX =
-              formulaMoveP > 0 ? iTargetCx : startColCx + (iTargetCx - startColCx) * moveP;
-            const iCurY =
-              formulaMoveP > 0 ? formulaCy : i0StartY + (restFormulaCy - i0StartY) * moveP;
-
+          // I0 · R0 stays in capsule until EXT_P12_SUB_UE_START, then seamlessly hands off to Phase 12 flight
+          if (ext < EXT_P12_SUB_UE_START) {
+            // Draw R0 (0 as subscript)
             ctx.save();
-            ctx.globalAlpha = iAlpha;
-            ctx.translate(iCurX, iCurY);
-            ctx.scale(iScale, iScale);
-            drawOrangeSubscript(ctx, 'I', '0', 0, 0, fs);
+            ctx.globalAlpha = r0Alpha;
+            ctx.translate(r0CurX, r0CurY);
+            ctx.scale(r0Scale, r0Scale);
+            drawOrangeR0(ctx, 0, 0, fs);
             ctx.restore();
+
+            // Draw I0 (0 as subscript, pops in at 1:48s)
+            if (ext >= EXT_P11C_I_START) {
+              const iP = clamp01((ext - EXT_P11C_I_START) / (EXT_P11C_I_END - EXT_P11C_I_START));
+              const iScale = ext < EXT_P11C_MOVE_START ? Math.max(0.01, easeOutBack(iP)) : 1;
+              const iAlpha = clamp01(iP * 1.8);
+              const iCurX =
+                formulaMoveP > 0 ? iTargetCx : startColCx + (iTargetCx - startColCx) * moveP;
+              const iCurY =
+                formulaMoveP > 0 ? formulaCy : i0StartY + (restFormulaCy - i0StartY) * moveP;
+
+              ctx.save();
+              ctx.globalAlpha = iAlpha;
+              ctx.translate(iCurX, iCurY);
+              ctx.scale(iScale, iScale);
+              drawOrangeSubscript(ctx, 'I', '0', 0, 0, fs);
+              ctx.restore();
+            }
+
+            // Draw "·" between I0 and R0
+            if (ext >= EXT_P11C_DOT_START) {
+              const dotP = clamp01(
+                (ext - EXT_P11C_DOT_START) / (EXT_P11C_DOT_END - EXT_P11C_DOT_START),
+              );
+              const dotScale = Math.max(0.01, easeOutBack(dotP));
+              ctx.save();
+              ctx.globalAlpha = clamp01(dotP * 1.8);
+              ctx.translate(dotCx, formulaCy);
+              ctx.scale(dotScale, dotScale);
+              drawOrangeText(ctx, '·', 0, 0, fs * 1.05, 'center');
+              ctx.restore();
+            }
           }
 
-          // Draw "·" between I0 and R0
-          if (ext >= EXT_P11C_DOT_START) {
-            const dotP = clamp01(
-              (ext - EXT_P11C_DOT_START) / (EXT_P11C_DOT_END - EXT_P11C_DOT_START),
-            );
-            const dotScale = Math.max(0.01, easeOutBack(dotP));
-            ctx.save();
-            ctx.globalAlpha = clamp01(dotP * 1.8);
-            ctx.translate(dotCx, formulaCy);
-            ctx.scale(dotScale, dotScale);
-            drawOrangeText(ctx, '·', 0, 0, fs * 1.05, 'center');
-            ctx.restore();
-          }
-
-          // Draw "U =" to the left of I0 · R0
-          if (ext >= EXT_P11C_UEQ_START) {
+          // Draw "U =" to the left of I0 · R0 (fades out cleanly with the capsule when I0 · R0 flies down)
+          if (ext >= EXT_P11C_UEQ_START && capsuleFadeOut > 0.004) {
             const ueqP = clamp01(
               (ext - EXT_P11C_UEQ_START) / (EXT_P11C_UEQ_END - EXT_P11C_UEQ_START),
             );
-            const ueqScale = Math.max(0.01, easeOutBack(ueqP));
+            const ueqScale = Math.max(0.01, easeOutBack(ueqP)) * (0.9 + 0.1 * capsuleFadeOut);
             const ueqSlide = (1 - easeOutCubic(ueqP)) * -20;
-            const ueqAlpha = clamp01(ueqP * 1.7);
+            const ueqAlpha = clamp01(ueqP * 1.7) * capsuleFadeOut;
 
             ctx.save();
             ctx.globalAlpha = ueqAlpha;
@@ -4868,6 +4902,238 @@ function drawPart2FrameInternal(
         } finally {
           activeFormulaColor = savedFormulaColor;
           activeFormulaShadowAlpha = savedShadowAlpha;
+        }
+
+        // Phase 12 (131.80s+):
+        // (1) White Pe = Ue · I (+3 font sizes) pops in at center of bottom blank space
+        // (2) I0 · R0 flies smoothly from capsule to replace Ue (capsule vanishes)
+        // (3) IL flies smoothly from above lower ammeter to replace I
+        // (4) Whole bottom formula Pe = I0 · R0 · IL performs scale-up/down emphasis pulse (no rounded box)
+        if (ext >= EXT_P12_FORMULA_IN_START) {
+          const p12Fs = P12_FORMULA_FONT_SIZE;
+          const p12FormulaCx = CANVAS_WIDTH / 2;
+          const p12FormulaY = 1705;
+
+          ctx.save();
+          ctx.font = `700 ${p12Fs}px ${COMIC_FONT_FAMILY}`;
+          const p12PeW = measureSubscriptWidth(ctx, 'P', p12Fs);
+          const p12EqW = ctx.measureText('=').width;
+          const p12UeW = measureSubscriptWidth(ctx, 'U', p12Fs);
+          const p12DotW = ctx.measureText('·').width;
+          const p12IW = ctx.measureText('I').width;
+          const p12I0W = measureBaseSubWidth(ctx, 'I', '0', p12Fs);
+          const p12R0W = measureR0Width(ctx, p12Fs);
+          const p12ILW = measureBaseSubWidth(ctx, 'I', 'L', p12Fs);
+          ctx.restore();
+
+          const p12GapPEq = 18;
+          const p12GapEqRhs = 22;
+          const p12GapDot = 16;
+          const p12I0R0W = p12I0W + p12GapDot + p12DotW + p12GapDot + p12R0W;
+
+          const p12InRaw = clamp01(
+            (ext - EXT_P12_FORMULA_IN_START) / (EXT_P12_FORMULA_IN_END - EXT_P12_FORMULA_IN_START),
+          );
+          const p12InScale = Math.max(0.01, easeOutBack(p12InRaw));
+          const p12InAlpha = clamp01(p12InRaw * 1.8);
+
+          const flyUeP =
+            ext >= EXT_P12_SUB_UE_START
+              ? easeInOutCubic(
+                  clamp01(
+                    (ext - EXT_P12_SUB_UE_START) / (EXT_P12_SUB_UE_END - EXT_P12_SUB_UE_START),
+                  ),
+                )
+              : 0;
+          const morphUeP =
+            ext >= EXT_P12_SUB_UE_START
+              ? easeInOutCubic(
+                  clamp01(
+                    (ext - (EXT_P12_SUB_UE_START + 0.2)) /
+                      (EXT_P12_SUB_UE_END - EXT_P12_SUB_UE_START - 0.25),
+                  ),
+                )
+              : 0;
+          const ueFadeOut =
+            ext >= EXT_P12_SUB_UE_START
+              ? 1 - easeInOutCubic(clamp01((ext - (EXT_P12_SUB_UE_START + 0.5)) / 0.45))
+              : 1;
+
+          const flyILP =
+            ext >= EXT_P12_SUB_I_START
+              ? easeInOutCubic(
+                  clamp01((ext - EXT_P12_SUB_I_START) / (EXT_P12_SUB_I_END - EXT_P12_SUB_I_START)),
+                )
+              : 0;
+          const morphILP =
+            ext >= EXT_P12_SUB_I_START
+              ? easeInOutCubic(
+                  clamp01(
+                    (ext - (EXT_P12_SUB_I_START + 0.2)) /
+                      (EXT_P12_SUB_I_END - EXT_P12_SUB_I_START - 0.25),
+                  ),
+                )
+              : 0;
+          const iFadeOut =
+            ext >= EXT_P12_SUB_I_START
+              ? 1 - easeInOutCubic(clamp01((ext - (EXT_P12_SUB_I_START + 0.48)) / 0.42))
+              : 1;
+
+          const curSlot1W = p12UeW + (p12I0R0W - p12UeW) * morphUeP;
+          const curSlot2W = p12IW + (p12ILW - p12IW) * morphILP;
+          const p12TotalW =
+            p12PeW +
+            p12GapPEq +
+            p12EqW +
+            p12GapEqRhs +
+            curSlot1W +
+            p12GapDot +
+            p12DotW +
+            p12GapDot +
+            curSlot2W;
+          const p12LeftX = p12FormulaCx - p12TotalW / 2;
+
+          const p12PeCx = p12LeftX + p12PeW / 2;
+          const p12EqCx = p12LeftX + p12PeW + p12GapPEq + p12EqW / 2;
+          const p12Slot1Cx = p12LeftX + p12PeW + p12GapPEq + p12EqW + p12GapEqRhs + curSlot1W / 2;
+          const p12MidDotCx =
+            p12LeftX +
+            p12PeW +
+            p12GapPEq +
+            p12EqW +
+            p12GapEqRhs +
+            curSlot1W +
+            p12GapDot +
+            p12DotW / 2;
+          const p12Slot2Cx =
+            p12LeftX +
+            p12PeW +
+            p12GapPEq +
+            p12EqW +
+            p12GapEqRhs +
+            curSlot1W +
+            p12GapDot +
+            p12DotW +
+            p12GapDot +
+            curSlot2W / 2;
+
+          // Step 4: Whole-formula scale-up / scale-down emphasis pulse (pure scale, no rounded box)
+          const p12EmphElapsed = ext - EXT_P12_EMPHASIS_START;
+          let p12EmphScale = 1;
+          if (p12EmphElapsed > 0 && p12EmphElapsed < EXT_P12_EMPHASIS_DUR) {
+            if (p12EmphElapsed < 0.28) {
+              p12EmphScale = 1 + 0.2 * easeOutCubic(p12EmphElapsed / 0.28);
+            } else {
+              p12EmphScale =
+                1.2 -
+                0.2 * easeInOutCubic((p12EmphElapsed - 0.28) / (EXT_P12_EMPHASIS_DUR - 0.28));
+            }
+          }
+
+          const p12SavedColor = activeFormulaColor;
+          const p12SavedShadow = activeFormulaShadowAlpha;
+          ctx.save();
+          try {
+            if (p12EmphScale !== 1) {
+              ctx.translate(p12FormulaCx, p12FormulaY);
+              ctx.scale(p12EmphScale, p12EmphScale);
+              ctx.translate(-p12FormulaCx, -p12FormulaY);
+            }
+
+            // Base white formula tokens: Pe, =, Ue (fading out on replacement), ·, I (fading out on replacement)
+            activeFormulaColor = '#FFFFFF';
+            activeFormulaShadowAlpha = p12SavedShadow;
+
+            ctx.save();
+            ctx.globalAlpha = p12InAlpha;
+            ctx.translate(p12FormulaCx, p12FormulaY);
+            ctx.scale(p12InScale, p12InScale);
+            ctx.translate(-p12FormulaCx, -p12FormulaY);
+
+            drawOrangeSubscriptE(ctx, 'P', p12PeCx, p12FormulaY, p12Fs);
+            drawOrangeText(ctx, '=', p12EqCx, p12FormulaY, p12Fs, 'center');
+            drawOrangeText(ctx, '·', p12MidDotCx, p12FormulaY, p12Fs * 1.05, 'center');
+
+            if (ueFadeOut > 0.004) {
+              ctx.save();
+              ctx.globalAlpha = p12InAlpha * ueFadeOut;
+              ctx.translate(p12Slot1Cx, p12FormulaY);
+              const sc = 0.65 + 0.35 * ueFadeOut;
+              ctx.scale(sc, sc);
+              drawOrangeSubscriptE(ctx, 'U', 0, 0, p12Fs);
+              ctx.restore();
+            }
+
+            if (iFadeOut > 0.004) {
+              ctx.save();
+              ctx.globalAlpha = p12InAlpha * iFadeOut;
+              ctx.translate(p12Slot2Cx, p12FormulaY);
+              const sc = 0.65 + 0.35 * iFadeOut;
+              ctx.scale(sc, sc);
+              drawOrangeText(ctx, 'I', 0, 0, p12Fs, 'center');
+              ctx.restore();
+            }
+            ctx.restore();
+
+            // Step 2: Flying / landed I0 · R0 (red inside capsule -> crisp white in bottom formula)
+            if (ext >= EXT_P12_SUB_UE_START) {
+              const i0R0StartLeft = iTargetCx - i0W / 2;
+              const i0R0StartW = i0W + gapDot + dotW + gapDot + r0W;
+              const i0R0StartCx = i0R0StartLeft + i0R0StartW / 2;
+
+              const curGrpCx =
+                i0R0StartCx + (p12Slot1Cx - i0R0StartCx) * flyUeP + 40 * Math.sin(flyUeP * Math.PI);
+              const curGrpCy = lowerFormulaCy + (p12FormulaY - lowerFormulaCy) * flyUeP;
+              const curGrpFs = fs + (p12Fs - fs) * flyUeP;
+              const curGrpGapDot = gapDot + (p12GapDot - gapDot) * flyUeP;
+
+              ctx.save();
+              ctx.font = `700 ${Math.round(curGrpFs)}px ${COMIC_FONT_FAMILY}`;
+              const curI0W = measureBaseSubWidth(ctx, 'I', '0', curGrpFs);
+              const curDotW = ctx.measureText('·').width;
+              const curR0W = measureR0Width(ctx, curGrpFs);
+              ctx.restore();
+
+              const curGrpW = curI0W + curGrpGapDot + curDotW + curGrpGapDot + curR0W;
+              const curGrpLeft = curGrpCx - curGrpW / 2;
+              const curI0Cx = curGrpLeft + curI0W / 2;
+              const curDotCx = curGrpLeft + curI0W + curGrpGapDot + curDotW / 2;
+              const curR0Cx = curGrpLeft + curI0W + curGrpGapDot + curDotW + curGrpGapDot + curR0W / 2;
+
+              const colorP = clamp01(flyUeP * 1.45);
+              const cr = Math.round(215 + (255 - 215) * colorP);
+              const cg = Math.round(28 + (255 - 28) * colorP);
+              const cb = Math.round(1 + (255 - 1) * colorP);
+              activeFormulaColor = `rgb(${cr}, ${cg}, ${cb})`;
+              activeFormulaShadowAlpha = p12SavedShadow * colorP;
+
+              drawOrangeSubscript(ctx, 'I', '0', curI0Cx, curGrpCy, curGrpFs);
+              drawOrangeText(ctx, '·', curDotCx, curGrpCy, curGrpFs * 1.05, 'center');
+              drawOrangeR0(ctx, curR0Cx, curGrpCy, curGrpFs);
+            }
+
+            // Step 3: Flying / landed IL (circuit letter color -> crisp white in bottom formula)
+            if (ext >= EXT_P12_SUB_I_START && p11ILReady) {
+              const curILX =
+                p11ILStartCx + (p12Slot2Cx - p11ILStartCx) * flyILP + 46 * Math.sin(flyILP * Math.PI);
+              const curILY = p11ILStartCy + (p12FormulaY - p11ILStartCy) * flyILP;
+              const curILFs = P11_LABEL_FONT_SIZE + (p12Fs - P11_LABEL_FONT_SIZE) * flyILP;
+
+              const ilColorP = clamp01(flyILP * 1.45);
+              const baseRgb = part2Config.letterColorMode === 'white' ? [255, 255, 255] : [255, 212, 0];
+              const cr = Math.round(baseRgb[0] + (255 - baseRgb[0]) * ilColorP);
+              const cg = Math.round(baseRgb[1] + (255 - baseRgb[1]) * ilColorP);
+              const cb = Math.round(baseRgb[2] + (255 - baseRgb[2]) * ilColorP);
+              activeFormulaColor = `rgb(${cr}, ${cg}, ${cb})`;
+              activeFormulaShadowAlpha = p12SavedShadow;
+
+              drawOrangeSubscript(ctx, 'I', 'L', curILX, curILY, curILFs);
+            }
+          } finally {
+            activeFormulaColor = p12SavedColor;
+            activeFormulaShadowAlpha = p12SavedShadow;
+            ctx.restore();
+          }
         }
       }
     }
